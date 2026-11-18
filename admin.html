@@ -38,7 +38,17 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  .wrap{max-width:640px;margin:0 auto;}
+  .wrap{max-width:1120px;margin:0 auto;}
+
+  /* Breed dashboard: kaarten naast elkaar op desktop, gestapeld op mobiel. */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;}
+  .grid > .card{margin-bottom:0;min-width:0;}
+  .grid > *{min-width:0;}
+
+  @media (min-width:900px){
+    .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}
+    .grid > .wide{grid-column:1 / -1;}
+  }
 
   /* ----------------------------- HEADER ------------------------------ */
   .head{
@@ -448,6 +458,8 @@
   .tscroll{
     overflow-x:auto;
     -webkit-overflow-scrolling:touch;
+    min-width:0;
+    max-width:100%;
   }
   .tscroll table{min-width:430px;}
 
@@ -607,6 +619,201 @@
     *,*::before,*::after{animation:none !important;transition:none !important;}
   }
 
+  /* ----------------------------- LIVE ------------------------------- */
+  .livebar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+
+  .pulse{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:5px 10px;
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--accent);
+    border:1px solid rgba(37,211,102,.3);
+    border-radius:999px;
+    background:rgba(37,211,102,.07);
+  }
+  .pulse i{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--accent);
+    animation:blink 1.6s infinite;
+  }
+  .pulse.idle{color:#8fa89b;border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.03);}
+  .pulse.idle i{background:#8fa89b;animation:none;}
+
+  .livebar .grow{flex:1 1 auto;}
+
+  /* Grote getallen bovenaan */
+  .livegrid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:8px;
+    margin-bottom:14px;
+  }
+  @media (min-width:560px){ .livegrid{grid-template-columns:repeat(4,1fr);} }
+
+  .livebox{
+    padding:14px 12px;
+    border:1px solid var(--stroke-soft);
+    border-radius:13px;
+    background:rgba(0,0,0,.24);
+  }
+  .livebox strong{
+    display:block;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-.03em;
+    font-variant-numeric:tabular-nums;
+    color:#e9fff1;
+  }
+  .livebox span{
+    display:block;
+    margin-top:3px;
+    font-size:9.5px;
+    font-weight:700;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    color:#7e968a;
+  }
+  .livebox.on strong{color:var(--accent);}
+  .livebox.cl strong{color:#7fd4ff;}
+  .livebox.bl strong{color:var(--warn);}
+
+  /* Reset-countdown */
+  .resetbox{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    padding:12px 14px;
+    margin-bottom:14px;
+    border:1px dashed rgba(37,211,102,.28);
+    border-radius:12px;
+    background:rgba(37,211,102,.05);
+  }
+  .resetbox__label{
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#7e968a;
+  }
+  .countdown{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:17px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.02em;
+    color:var(--accent);
+  }
+  .resetbox__meta{font-size:11.5px;color:#7e968a;}
+  .resetbox__actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+
+  .mini-btn{
+    padding:7px 11px;
+    min-height:0;
+    font-family:inherit;
+    font-size:11.5px;
+    font-weight:700;
+    color:#cfe9da;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:8px;
+    background:rgba(255,255,255,.05);
+    cursor:pointer;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .mini-btn:hover{background:rgba(255,255,255,.1);}
+  .mini-btn.danger{color:#ffc9c9;border-color:rgba(255,107,107,.35);}
+  .mini-btn.danger:hover{background:rgba(255,107,107,.14);}
+  .mini-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .mini-btn.armed{color:#04150b;background:var(--warn);border-color:var(--warn);}
+
+  /* Minutenbalken (laatste uur) */
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:2px;
+    height:56px;
+    padding:6px 8px;
+    margin-bottom:4px;
+    border:1px solid var(--stroke-soft);
+    border-radius:10px;
+    background:rgba(0,0,0,.22);
+  }
+  .bars b{
+    flex:1 1 0;
+    min-width:2px;
+    height:2px;
+    border-radius:2px 2px 0 0;
+    background:rgba(37,211,102,.35);
+  }
+  .bars b.v{background:rgba(37,211,102,.55);}
+  .bars b.c{background:#7fd4ff;}
+  .bars-axis{
+    display:flex;
+    justify-content:space-between;
+    margin:0 2px 14px;
+    font-size:9.5px;
+    letter-spacing:.04em;
+    color:#5f776b;
+  }
+
+  /* Logtabel */
+  .logtbl{min-width:620px;}
+  .logtbl td{padding:6px;font-size:11.5px;}
+  .logtbl th{padding:6px;}
+
+  .ltype{
+    display:inline-block;
+    padding:2px 7px;
+    font-size:9.5px;
+    font-weight:800;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .ltype.v{background:rgba(37,211,102,.14);color:var(--accent);}
+  .ltype.c{background:rgba(127,212,255,.14);color:#7fd4ff;}
+  .ltype.b{background:rgba(255,200,87,.14);color:var(--warn);}
+
+  .logtbl .ua{
+    display:block;
+    max-width:230px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:10.5px;
+    color:#7e968a;
+  }
+
+  .logmeta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-top:10px;
+    font-size:11.5px;
+    color:#6d857a;
+  }
+
+  .timing{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px;
+    color:#9db3a6;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+  }
+
   /* ----------------------------- LOGIN ------------------------------- */
   .login-veil{
     position:fixed;inset:0;z-index:50;
@@ -696,6 +903,84 @@
     </div>
   </header>
 
+  <!-- ------------------------ LIVE LOGS / TELLERS ------------------ -->
+  <div class="grid">
+  <section class="card wide" id="live-card">
+    <div class="livebar">
+      <span class="pulse" id="live-pulse"><i></i> Live</span>
+      <span class="resetbox__meta" id="live-updated">nog niet geladen</span>
+      <span class="grow"></span>
+      <button type="button" class="mini-btn" id="live-refresh">Verversen</button>
+      <button type="button" class="mini-btn" id="live-pause">Pauzeren</button>
+    </div>
+
+    <div class="livegrid">
+      <div class="livebox on"><strong id="l-online">–</strong><span>Nu online (5 min)</span></div>
+      <div class="livebox"><strong id="l-today">–</strong><span>Bezoekers vandaag</span></div>
+      <div class="livebox cl"><strong id="l-clicks">–</strong><span>Kliks vandaag</span></div>
+      <div class="livebox bl"><strong id="l-blocked">–</strong><span>Geblokkeerd vandaag</span></div>
+    </div>
+
+    <div class="livegrid">
+      <div class="livebox"><strong id="l-uniq">–</strong><span>Unieke IP vandaag</span></div>
+      <div class="livebox bl"><strong id="l-bots">–</strong><span>Bots vandaag</span></div>
+      <div class="livebox"><strong id="l-cr">–</strong><span>CTR vandaag</span></div>
+      <div class="livebox on"><strong id="l-linkslive">–</strong><span>Links actief vandaag</span></div>
+    </div>
+
+    <div class="resetbox">
+      <div>
+        <div class="resetbox__label">Tellers resetten over</div>
+        <div class="countdown" id="l-countdown">--:--:--</div>
+        <div class="resetbox__meta" id="l-reset-meta">tellers resetten om 00:00 UTC</div>
+      </div>
+      <div class="resetbox__actions">
+        <button type="button" class="mini-btn" id="btn-reset-today"
+                title="Zet de tellers van vandaag op nul">Reset vandaag</button>
+        <button type="button" class="mini-btn danger" id="btn-reset-all"
+                title="Verwijdert alle statistieken en het log">Alles wissen</button>
+      </div>
+    </div>
+
+    <p class="sub">Activiteit laatste 60 minuten</p>
+    <div class="bars" id="l-bars" aria-hidden="true"></div>
+    <div class="bars-axis"><span>60 min geleden</span><span>nu</span></div>
+
+    <p class="sub">Live gebeurtenissen</p>
+    <div class="filters" id="log-filters">
+      <button type="button" data-type="" class="active">Alles</button>
+      <button type="button" data-type="visit">Bezoeken</button>
+      <button type="button" data-type="click">Kliks</button>
+      <button type="button" data-type="blocked">Geblokkeerd</button>
+    </div>
+
+    <div class="tscroll">
+      <table class="logtbl" id="log-table"></table>
+    </div>
+    <div class="logmeta" id="log-meta"></div>
+  </section>
+  </div>
+
+  <!-- ------------------------- LINKOVERZICHT ---------------------- -->
+  <section class="card wide">
+    <h2 class="card__title">Links &amp; kanalen</h2>
+    <p class="card__hint">
+      Aantal actieve kanalen en trackinglinks, met het verkeer per link.
+      Open of kopieer een link direct.
+    </p>
+
+    <div class="livegrid">
+      <div class="livebox"><strong id="ln-count">–</strong><span>Trackinglinks totaal</span></div>
+      <div class="livebox on"><strong id="ln-used">–</strong><span>Met verkeer vandaag</span></div>
+      <div class="livebox"><strong id="ln-idle">–</strong><span>Zonder verkeer vandaag</span></div>
+      <div class="livebox cl"><strong id="ln-new">–</strong><span>Nieuw (7 dagen)</span></div>
+    </div>
+
+    <div class="tscroll">
+      <table class="logtbl" id="links-table"></table>
+    </div>
+  </section>
+
   <!-- ---------------------------- FORM ---------------------------- -->
   <section class="card">
     <h2 class="card__title">Pixel &amp; kanalen</h2>
@@ -722,6 +1007,7 @@
   </section>
 
   <!-- --------------------------- STATS ---------------------------- -->
+  <div class="grid">
   <section class="card">
     <h2 class="card__title">Statistieken</h2>
     <p class="card__hint">
@@ -749,8 +1035,9 @@
   <section class="card">
     <h2 class="card__title">Bezoekers &amp; verkeer</h2>
     <p class="card__hint">
-      Recent bezoekers met IP-adres. Wie door de cloaker de whitepage krijgt
+      Recente bezoekers met IP-adres. Wie door de cloaker de whitepage krijgt
       (bot of geen NL-IP) staat erbij als <b>geblokkeerd</b> en telt mee.
+      Live-cijfers staan bovenaan deze pagina.
     </p>
 
     <div class="filters" id="vfilters">
@@ -813,6 +1100,7 @@
       <input id="file-input" type="file" accept=".html,text/html">
     </div>
   </section>
+  </div>
 
   <p class="foot">
     <a href="index.html" target="_blank" rel="noopener">Open landingspagina &rarr;</a><br>
@@ -849,6 +1137,28 @@
   var $vtype      = document.getElementById('vtype');
   var $vNote      = document.getElementById('v-note');
   var $vCountries = document.getElementById('vcountries');
+  var $lOnline    = document.getElementById('l-online');
+  var $lToday     = document.getElementById('l-today');
+  var $lClicks    = document.getElementById('l-clicks');
+  var $lBlocked   = document.getElementById('l-blocked');
+  var $lUniq      = document.getElementById('l-uniq');
+  var $lBots      = document.getElementById('l-bots');
+  var $lCr        = document.getElementById('l-cr');
+  var $lLinksLive = document.getElementById('l-linkslive');
+  var $lCountdown = document.getElementById('l-countdown');
+  var $lResetMeta = document.getElementById('l-reset-meta');
+  var $lBars      = document.getElementById('l-bars');
+  var $logFilters = document.getElementById('log-filters');
+  var $logTable   = document.getElementById('log-table');
+  var $logMeta    = document.getElementById('log-meta');
+  var $livePulse  = document.getElementById('live-pulse');
+  var $liveUpd    = document.getElementById('live-updated');
+  var $livePause  = document.getElementById('live-pause');
+  var $lnCount    = document.getElementById('ln-count');
+  var $lnUsed     = document.getElementById('ln-used');
+  var $lnIdle     = document.getElementById('ln-idle');
+  var $lnNew      = document.getElementById('ln-new');
+  var $linksTable = document.getElementById('links-table');
   var $status     = document.getElementById('status');
   var $statusLine = document.getElementById('status-line');
   var $btnSave     = document.getElementById('btn-save');
@@ -866,6 +1176,10 @@
     visitType: 'all',
     visitCountry: '',
     visitData: null,
+    logData: null,
+    logType: '',
+    livePaused: false,
+    nextReset: 0,
     token: ''         // beheerderswachtwoord (server: ADMIN_TOKEN)
   };
 
@@ -923,6 +1237,7 @@
         loadIndex();
         loadStats();
         loadVisits();
+        loadLog();
       } else {
         $loginErr.classList.add('show');
         $loginPass.focus();
@@ -946,6 +1261,7 @@
           loadIndex();
           loadStats();
           loadVisits();
+          loadLog();
         } else {
           try { sessionStorage.removeItem('nob_admin_tok'); } catch (e) { /* noop */ }
           $veil.classList.remove('hidden');
@@ -1828,6 +2144,338 @@
   });
 
   /* ------------------------------------------------------------------ *
+   *  7c. Live logs: tellers, countdown, gebeurtenissen, links
+   * ------------------------------------------------------------------ */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fmtClock(ts) {
+    try {
+      var d = new Date(ts);
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+    } catch (e) { return String(ts); }
+  }
+
+  function fmtDay(ts) {
+    try {
+      return new Date(ts).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function loadLog(force) {
+    if (state.livePaused && !force) { return; }
+
+    var q = '/api/log?days=1&limit=400';
+    if (state.logType) { q += '&type=' + encodeURIComponent(state.logType); }
+
+    authedFetch(q, { cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { throw new Error('unauthorized'); }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (!data) { throw new Error('no data'); }
+        state.logData = data;
+        state.nextReset = data.nextReset || 0;
+        renderLive();
+      })
+      .catch(function () {
+        state.logData = null;
+        renderLive();
+      });
+  }
+
+  function renderLive() {
+    var data = state.logData;
+
+    if (!data) {
+      $lOnline.textContent = '–';
+      $lToday.textContent = '–';
+      $lClicks.textContent = '–';
+      $lBlocked.textContent = '–';
+      $lUniq.textContent = '–';
+      $lBots.textContent = '–';
+      $lCr.textContent = '–';
+      $lLinksLive.textContent = '–';
+      $lBars.innerHTML = '';
+      $logTable.innerHTML = '<tbody><tr><td><div class="empty">' +
+        'Live log niet beschikbaar — draai de site via <code>node server.js</code>.</div>' +
+        '</td></tr></tbody>';
+      $logMeta.textContent = '';
+      $livePulse.classList.add('idle');
+      $liveUpd.textContent = 'geen verbinding met de server';
+      return;
+    }
+
+    var t = data.today || {};
+    var online = data.online || {};
+
+    $lOnline.textContent = (online.m5 || 0).toLocaleString('nl-NL');
+    $lToday.textContent = (t.visits || 0).toLocaleString('nl-NL');
+    $lClicks.textContent = (t.clicks || 0).toLocaleString('nl-NL');
+    $lBlocked.textContent = (t.blocked || 0).toLocaleString('nl-NL');
+    $lUniq.textContent = (t.uniqIps || 0).toLocaleString('nl-NL');
+    $lBots.textContent = (data.botsToday || 0).toLocaleString('nl-NL');
+    $lCr.textContent = (t.visits > 0 ? (t.clicks / t.visits * 100) : 0).toFixed(1) + '%';
+    $lLinksLive.textContent = (data.linksWithTraffic || 0).toLocaleString('nl-NL');
+
+    $livePulse.classList.toggle('idle', !(online.m1 > 0));
+    $liveUpd.textContent = 'bijgewerkt ' + fmtClock(data.now) +
+      ' · ' + (online.m15 || 0) + ' online (15 min) · ' +
+      (t.uniqIps || 0) + ' unieke IP vandaag';
+
+    renderBars(data.minutes || []);
+    renderLogTable(data);
+    renderLinkOverview(data);
+    renderCountdownLabels(data);
+  }
+
+  /* Balken: laatste 60 minuten, hoogte naar het drukste minuut. */
+  function renderBars(minutes) {
+    var max = 1;
+    minutes.forEach(function (m) {
+      var v = (m.visits || 0) + (m.clicks || 0) + (m.blocked || 0);
+      if (v > max) { max = v; }
+    });
+
+    var html = '';
+    minutes.forEach(function (m) {
+      var total = (m.visits || 0) + (m.clicks || 0) + (m.blocked || 0);
+      var h = total === 0 ? 2 : Math.max(6, Math.round(total / max * 44));
+      var cls = (m.clicks || 0) > 0 ? 'c' : ((m.visits || 0) > 0 ? 'v' : '');
+      var label = fmtClock(m.t) + ' — ' + (m.visits || 0) + ' bezoek, ' +
+        (m.clicks || 0) + ' klik, ' + (m.blocked || 0) + ' geblokkeerd';
+      html += '<b class="' + cls + '" style="height:' + h + 'px" title="' + esc(label) + '"></b>';
+    });
+    $lBars.innerHTML = html;
+  }
+
+  var TYPE_LABEL = { visit: 'bezoek', click: 'klik', blocked: 'geblokkeerd' };
+  var TYPE_CLASS = { visit: 'v', click: 'c', blocked: 'b' };
+
+  function renderLogTable(data) {
+    var rows = data.log || [];
+
+    if (!rows.length) {
+      $logTable.innerHTML = '<tbody><tr><td><div class="empty">' +
+        (state.logType ? 'Geen gebeurtenissen van dit type vandaag.' :
+         'Vandaag nog geen gebeurtenissen vastgelegd.') + '</div></td></tr></tbody>';
+      $logMeta.textContent = '';
+      return;
+    }
+
+    var todayKey = data.todayKey || '';
+    var html = '<thead><tr>' +
+      '<th>Tijd</th><th>Type</th><th>IP</th><th>Land</th>' +
+      '<th>Link</th><th>User-agent</th>' +
+      '</tr></thead><tbody>';
+
+    rows.forEach(function (e) {
+      var ts = new Date(e.ts);
+      var sameDay = (ts.toISOString().slice(0, 10) === todayKey);
+      var when = (sameDay ? '' : fmtDay(e.ts) + ' ') + fmtClock(e.ts);
+
+      var cc = e.cc || '';
+      var ccCell = cc
+        ? '<span class="cc"><span class="flag">' + flag(cc) + '</span>' +
+          '<span>' + esc(cc) + '</span></span>'
+        : '<span class="cc unknown"><span class="flag">🏳️</span><span>–</span></span>';
+
+      var tags = '';
+      if (e.bot) { tags += '<span class="tag bot">bot</span>'; }
+      if (e.nl) { tags += '<span class="tag nl">NL</span>'; }
+
+      html += '<tr>' +
+        '<td class="timing">' + esc(when) + '</td>' +
+        '<td><span class="ltype ' + (TYPE_CLASS[e.type] || 'v') + '">' +
+          esc(TYPE_LABEL[e.type] || e.type) + '</span></td>' +
+        '<td class="ip">' + esc(e.ip || '—') + '</td>' +
+        '<td>' + ccCell + '</td>' +
+        '<td><span class="mini">t=' + esc(e.t) + '</span> ' +
+          '<span style="color:#cfe9da;font-weight:700;">' +
+          esc(channelLabel(e.t)) + '</span>' + tags + '</td>' +
+        '<td><span class="ua" title="' + esc(e.ua || '') + '">' +
+          esc(uaShort(e.ua)) + '</span></td>' +
+        '</tr>';
+    });
+
+    html += '</tbody>';
+    $logTable.innerHTML = html;
+
+    $logMeta.innerHTML = 'Laatste <b>' + rows.length + '</b> gebeurtenissen' +
+      (data.logSize ? ' van ' + data.logSize.toLocaleString('nl-NL') + ' in het log' : '') +
+      (data.since ? ' · log sinds ' + fmtTime(data.since) : '');
+  }
+
+  /* Linkoverzicht: welke trackinglinks leven er en wat doen ze? */
+  function renderLinkOverview(data) {
+    var rows = savedRows();
+    var chan = (data && data.today && data.today.channels) || {};
+
+    var used = 0;
+    var recent = 0;
+    var weekAgo = Date.now() - 7 * 86400000;
+
+    rows.forEach(function (r, i) {
+      var c = chan[String(i)];
+      if (c && ((c.visits || 0) + (c.clicks || 0) + (c.blocked || 0)) > 0) {
+        used += 1;
+      }
+      if (r.addedAt && r.addedAt >= weekAgo) { recent += 1; }
+    });
+
+    $lnCount.textContent = rows.length.toLocaleString('nl-NL');
+    $lnUsed.textContent = used.toLocaleString('nl-NL');
+    $lnIdle.textContent = Math.max(0, rows.length - used).toLocaleString('nl-NL');
+    $lnNew.textContent = recent.toLocaleString('nl-NL');
+
+    if (!rows.length) {
+      $linksTable.innerHTML = '<tr><td><div class="empty">Nog geen kanalen ingesteld.</div></td></tr>';
+      return;
+    }
+
+    var html = '<thead><tr>' +
+      '<th>#</th><th>Kanaal</th><th>Trackinglink</th>' +
+      '<th class="num">Bezoek</th><th class="num">Klik</th>' +
+      '<th class="num">Geblok.</th><th class="num">CTR</th><th></th>' +
+      '</tr></thead><tbody>';
+
+    rows.forEach(function (r, i) {
+      var n = normalizeChannel(r.link);
+      var base = getCloakerBase();
+      var url = base + (base.indexOf('?') > -1 ? '&' : '?') + 't=' + i;
+      var c = chan[String(i)] || { visits: 0, clicks: 0, blocked: 0 };
+      var cr = c.visits > 0 ? (c.clicks / c.visits * 100) : 0;
+
+      html += '<tr>' +
+        '<td class="num" style="color:#7e968a;">' + (i + 1) + '</td>' +
+        '<td><b style="color:#cfe9da;">@' + esc(n.value.replace(/^\+/, '')) + '</b>' +
+          '<div style="font-size:10px;color:#7e968a;">' + esc(n.kind) + '</div></td>' +
+        '<td><a class="mini" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
+          'style="text-decoration:none;color:#cfe9da;">t=' + i + '</a></td>' +
+        '<td class="num">' + (c.visits || 0).toLocaleString('nl-NL') + '</td>' +
+        '<td class="num">' + (c.clicks || 0).toLocaleString('nl-NL') + '</td>' +
+        '<td class="num">' + (c.blocked ? c.blocked.toLocaleString('nl-NL') : '—') + '</td>' +
+        '<td class="num"><span class="mini">' + cr.toFixed(1) + '%</span></td>' +
+        '<td><button type="button" class="copy" data-copy="' + esc(url) + '" ' +
+          'title="Kopieer trackinglink" aria-label="Kopieer trackinglink">&#128203;</button></td>' +
+        '</tr>';
+    });
+
+    html += '</tbody>';
+    $linksTable.innerHTML = html;
+  }
+
+  $linksTable.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-copy]');
+    if (!btn) { return; }
+    copyText(btn.getAttribute('data-copy'), btn);
+  });
+
+  /* Countdown naar de automatische reset (00:00 UTC) + labels. */
+  function renderCountdownLabels(data) {
+    if (data && data.nextReset) { state.nextReset = data.nextReset; }
+    if (!state.nextReset) { return; }
+
+    try {
+      var localReset = new Date(state.nextReset);
+      $lResetMeta.textContent = 'tellers resetten om ' +
+        localReset.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) +
+        ' (' + localReset.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short' }) +
+        ') — dagteller in UTC';
+    } catch (e) { /* noop */ }
+
+    tickCountdown();
+  }
+
+  function tickCountdown() {
+    if (!state.nextReset) { return; }
+    var left = Math.max(0, state.nextReset - Date.now());
+    var s = Math.floor(left / 1000);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+
+    $lCountdown.textContent = pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+    $lCountdown.style.color = left < 300000 ? '#ffc857' : '';
+
+    /* Bij het passeren van middernacht: de tellers zijn gereset. */
+    if (left <= 0 && state.nextReset) {
+      state.nextReset = 0;
+      loadLog();
+      loadStats();
+      loadVisits();
+    }
+  }
+
+  setInterval(tickCountdown, 1000);
+
+  /* ---- resetten ---- */
+  function resetScope(scope, btn) {
+    if (!window.confirm(scope === 'all'
+      ? 'Alle statistieken en het log wissen? Dit kan niet ongedaan worden gemaakt.'
+      : 'De tellers van vandaag op nul zetten?')) {
+      return;
+    }
+
+    btn.disabled = true;
+    var label = btn.textContent;
+    btn.textContent = 'Bezig…';
+
+    authedFetch('/api/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: scope })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (res) {
+        if (!res || !res.ok) { throw new Error('reset failed'); }
+        loadLog();
+        loadStats();
+        loadVisits();
+      })
+      .catch(function () {
+        showStatus('bad', '<b>Reset mislukt.</b> Probeer het opnieuw.');
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = label;
+      });
+  }
+
+  var $btnResetToday = document.getElementById('btn-reset-today');
+  var $btnResetAll   = document.getElementById('btn-reset-all');
+
+  $btnResetToday.addEventListener('click', function () {
+    resetScope('today', $btnResetToday);
+  });
+  $btnResetAll.addEventListener('click', function () {
+    resetScope('all', $btnResetAll);
+  });
+
+  $logFilters.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-type]');
+    if (!btn) { return; }
+    Array.prototype.forEach.call($logFilters.children, function (b) {
+      b.classList.remove('active');
+    });
+    btn.classList.add('active');
+    state.logType = btn.getAttribute('data-type') || '';
+    loadLog();
+  });
+
+  document.getElementById('live-refresh').addEventListener('click', function () {
+    loadLog(true);
+    loadStats();
+    loadVisits();
+  });
+
+  $livePause.addEventListener('click', function () {
+    state.livePaused = !state.livePaused;
+    $livePause.textContent = state.livePaused ? 'Hervatten' : 'Pauzeren';
+    if (!state.livePaused) { loadLog(); }
+  });
+
+  /* ------------------------------------------------------------------ *
    *  8. Events
    * ------------------------------------------------------------------ */
   $pixel.addEventListener('input', function () {
@@ -1869,7 +2517,16 @@
     if (state.token && !$veil.classList.contains('hidden')) { return; }
     loadStats();
     loadVisits();
+    loadLog();
   }, 30000); // elke 30 s verversen (alleen als ingelogd)
+
+  /* Het live-log ververst sneller: 5 s is genoeg voor een echt dashboard
+     en blijft licht voor de server (alleen het laatste stukje log). */
+  setInterval(function () {
+    if (state.token && !$veil.classList.contains('hidden')) { return; }
+    if (!state.token) { return; }     // nog niet ingelogd
+    loadLog();
+  }, 5000);
 })();
 </script>
 

@@ -1034,6 +1034,121 @@ function visitReport(daysBack) {
 }
 
 /* ================================================================== *
+ *  Live-log (/api/log): ruwe gebeurtenissen + online-tellers
+ *
+ *  daysBack = 0 -> alles uit het log; typeFilter = '', 'visit',
+ *  'click' of 'blocked'. Het antwoord is klein genoeg om elke paar
+ *  seconden te verversen (limit begrenst het aantal regels).
+ * ================================================================== */
+function logReport(daysBack, limit, typeFilter) {
+  const now = Date.now();
+  const log = Array.isArray(stats.log) ? stats.log : [];
+
+  let cutoff = 0;
+  if (daysBack > 0) {
+    const d = new Date();
+    d.setUTCHours(0, 0, 0, 0);
+    cutoff = d.getTime() - (daysBack - 1) * 86400000;
+  }
+
+  const todayKey = dayKey(new Date());
+  const startOfToday = Date.parse(todayKey + 'T00:00:00Z');
+
+  /* Laatste 60 minuten in minuutbakken (voor de activiteitsbalken). */
+  const nowMin = Math.floor(now / 60000) * 60000;
+  const buckets = {};
+  const minutes = [];
+  for (let i = 59; i >= 0; i--) {
+    const t = nowMin - i * 60000;
+    const b = { t: t, visits: 0, clicks: 0, blocked: 0 };
+    buckets[t] = b;
+    minutes.push(b);
+  }
+
+  const live = {};        // ip -> { ts, bot }  (laatste gebeurtenis)
+  const todayIps = {};
+  const todayBots = {};
+  const rows = [];
+
+  const type = (typeFilter === 'visit' || typeFilter === 'click' || typeFilter === 'blocked')
+    ? typeFilter : '';
+
+  log.forEach(function (e) {
+    if (e.ip) {
+      const prev = live[e.ip];
+      /* Een IP dat ooit echt verkeer gaf, telt als mens. */
+      const isBot = prev ? (prev.bot && e.bot) : !!e.bot;
+      live[e.ip] = { ts: Math.max(prev ? prev.ts : 0, e.ts), bot: isBot };
+
+      if (e.ts >= startOfToday) {
+        if (e.bot) { todayBots[e.ip] = 1; }
+        else { todayIps[e.ip] = 1; }
+      }
+    }
+
+    const b = buckets[Math.floor(e.ts / 60000) * 60000];
+    if (b) {
+      if (e.type === 'visit') { b.visits += 1; }
+      else if (e.type === 'click') { b.clicks += 1; }
+      else if (e.type === 'blocked') { b.blocked += 1; }
+    }
+
+    if (cutoff && e.ts < cutoff) { return; }
+    if (type && e.type !== type) { return; }
+    rows.push(e);
+  });
+
+  /* Online = unieke IP's, bots niet meegerekend: dat zijn geen bezoekers. */
+  const online = { m1: 0, m5: 0, m15: 0 };
+  Object.keys(live).forEach(function (ip) {
+    const rec = live[ip];
+    if (rec.bot) { return; }
+    const age = now - rec.ts;
+    if (age <= 60000) { online.m1 += 1; }
+    if (age <= 300000) { online.m5 += 1; }
+    if (age <= 900000) { online.m15 += 1; }
+  });
+
+  /* Dagtotalen uit de dagopslag: die is niet begrensd, het log wel. */
+  const src = stats.days[todayKey] || {};
+  const today = {
+    visits: 0, clicks: 0, blocked: 0,
+    uniqIps: Object.keys(todayIps).length,
+    channels: {}
+  };
+  Object.keys(src).forEach(function (idx) {
+    const c = src[idx] || {};
+    today.visits += c.visits || 0;
+    today.clicks += c.clicks || 0;
+    today.blocked += c.blocked || 0;
+    today.channels[idx] = {
+      visits: c.visits || 0,
+      clicks: c.clicks || 0,
+      blocked: c.blocked || 0
+    };
+  });
+
+  const nowDate = new Date(now);
+  const nextReset = Date.UTC(
+    nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate() + 1
+  );
+
+  return {
+    now: now,
+    todayKey: todayKey,
+    nextReset: nextReset,
+    today: today,
+    botsToday: Object.keys(todayBots).length,
+    online: online,
+    linksWithTraffic: Object.keys(today.channels).length,
+    minutes: minutes,
+    log: rows.slice(-limit).reverse(),  // nieuwste eerst
+    logSize: log.length,
+    since: log.length ? log[0].ts : 0
+  };
+}
+
+/* ================================================================== *
  *  HTTP-helpers
  * ================================================================== */
 function readBody(req, limit, cb) {
@@ -1204,6 +1319,72 @@ function handleApi(req, res) {
     let back = parseInt(url.searchParams.get('days'), 10);
     if (!isFinite(back) || back < 0 || back > 365) { back = 30; } // 0 = alles
     sendJson(res, 200, visitReport(back));
+    return;
+  }
+
+  /* ---- log (live, ruwe gebeurtenissen) ---- */
+  if (url.pathname === '/api/log') {
+    if (req.method !== 'GET') {
+      sendJson(res, 405, { error: 'method not allowed' });
+      return;
+    }
+    if (!isAdmin(req)) {
+      sendJson(res, 401, { error: 'unauthorized' });
+      return;
+    }
+
+    let back = parseInt(url.searchParams.get('days'), 10);
+    if (!isFinite(back) || back < 0 || back > 365) { back = 1; } // 0 = alles
+
+    let limit = parseInt(url.searchParams.get('limit'), 10);
+    if (!isFinite(limit) || limit < 1 || limit > 2000) { limit = 300; }
+
+    const type = url.searchParams.get('type') || '';
+    sendJson(res, 200, logReport(back, limit, type));
+    return;
+  }
+
+  /* ---- reset (tellers wissen) ---- */
+  if (url.pathname === '/api/reset') {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { error: 'method not allowed' });
+      return;
+    }
+    if (!isAdmin(req)) {
+      sendJson(res, 401, { ok: false, error: 'unauthorized' });
+      return;
+    }
+
+    readBody(req, 2000, function (body) {
+      let scope = '';
+      try { scope = String((JSON.parse(body || '{}') || {}).scope || ''); }
+      catch (e) { scope = ''; }
+      if (scope !== 'today' && scope !== 'log' && scope !== 'all') { scope = 'log'; }
+
+      const todayKey = dayKey(new Date());
+
+      if (scope === 'today' || scope === 'all') {
+        if (scope === 'all') {
+          stats.days = {};
+        } else {
+          delete stats.days[todayKey];
+        }
+        stats.log = (Array.isArray(stats.log) ? stats.log : []).filter(function (e) {
+          return scope === 'all' ? false : dayKey(new Date(e.ts)) !== todayKey;
+        });
+      } else {
+        stats.log = [];
+      }
+      if (scope === 'all') { stats.geo = {}; }
+
+      saveStatsNow();
+      sendJson(res, 200, {
+        ok: true,
+        scope: scope,
+        todayKey: todayKey,
+        logSize: stats.log.length
+      });
+    });
     return;
   }
 
