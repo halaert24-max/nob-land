@@ -95,6 +95,19 @@ const BOT_PATTERN = [
 
 const BOT_RE = new RegExp(BOT_PATTERN, 'i');
 
+/* In-app browsers van WhatsApp/Telegram/Instagram/Facebook bevatten
+   'whatsapp', 'telegrambot' enz. maar zijn gewoon echte bezoekers:
+   de lander moet open, anders verlies je ze. Alleen de échte preview-
+   crawlers (facebookexternalhit, *bot van messaging) horen bij BOT_RE. */
+const IN_APP_RE = /WhatsApp\/|Telegram-Android\/|Telegram-iOS\/|Instagram |FBAN\/|FB_IAB\/|FBAV\/|Line\/|SamsungBrowser/i;
+
+function isBot(req) {
+  const ua = String(req.headers['user-agent'] || '');
+  if (!ua) { return true; }
+  if (IN_APP_RE.test(ua)) { return false; }  // in-app browser = echte bezoeker
+  return BOT_RE.test(ua);
+}
+
 /* Nederlandse IP-ranges (IPv4, RIPE-aggregated). */
 const NL_V4 = [
   ['5.39.0.0', '5.39.255.255'],
@@ -508,10 +521,220 @@ function isNLIPv6(ip) {
   return NL_V6_PREFIX.some(function (p) { return lower.indexOf(p) === 0; });
 }
 
-function isNL(ip) {
-  if (!ip) { return false; }
-  return ip.indexOf(':') > -1 ? isNLIPv6(ip) : isNLIPv4(ip);
+/* ================================================================== *
+ *  Volledige NL-adresruimte uit nl-ranges.js (RIPE delegated stats)
+ *
+ *  De handmatige lijst hierboven dekte ~78% van de NL-adressen; de
+ *  rest kreeg onterecht de whitepage. Deze set is compleet en wordt
+ *  één keer bij het opstarten in gesorteerde vorm gezet, zodat een
+ *  check een binaire zoekactie is.
+ * ================================================================== */
+let NL_RANGES = null;
+
+function loadNLRanges() {
+  let blob;
+  try {
+    blob = require('./nl-ranges');
+  } catch (e) {
+    console.log('[geo] nl-ranges.js niet gevonden, alleen de ingebouwde lijst');
+    return;
+  }
+
+  let text;
+  try {
+    text = require('zlib').gunzipSync(Buffer.from(blob, 'base64')).toString('utf8');
+  } catch (e) {
+    console.log('[geo] nl-ranges.js kon niet worden uitgepakt');
+    return;
+  }
+
+  const v4 = [];
+  const v6 = [];
+  text.split('\n').forEach(function (line) {
+    const p = line.split(' ');
+    if (p.length !== 3) { return; }
+    /* Start/eind zijn al gesorteerd en niet-overlappend gegenereerd. */
+    const start = p[0] === '6' ? BigInt('0x' + p[1]) : Number(p[1]);
+    const end = p[0] === '6' ? BigInt('0x' + p[2]) : Number(p[2]);
+    (p[0] === '6' ? v6 : v4).push([start, end]);
+  });
+
+  NL_RANGES = { v4: v4, v6: v6 };
+  console.log('[geo] ' + v4.length + ' NL IPv4-ranges en ' + v6.length + ' IPv6-ranges geladen');
 }
+
+function inRanges(list, value) {
+  let lo = 0, hi = list.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (value < list[mid][0]) { hi = mid - 1; }
+    else if (value > list[mid][1]) { lo = mid + 1; }
+    else { return true; }
+  }
+  return false;
+}
+
+/* ================================================================== *
+ *  Zelf- verversen van de NL-lijst
+ *
+ *  De ranges komen uit de dagelijkse RIPE-statistiek. Om te voorkomen
+ *  dat een nieuwe toewijzing stilzwijgend geblokkeerd wordt, halen we
+ *  die lijst één keer per dag op. Lukt dat niet, dan blijft de
+ *  ingebouwde set gewoon werken.
+ * ================================================================== */
+const RIPE_URL = 'https://ftp.ripe.net/pub/stats/ripencc/delegated-ripencc-latest';
+
+function parseDelegate(text) {
+  const v4 = [];
+  const v6 = [];
+  let skip = false;
+
+  text.split('\n').forEach(function (line) {
+    if (!line || line.charAt(0) === '#') { return; }
+    const f = line.split('|');
+    if (f.length < 7) { return; }
+
+    /* Block met onze eigen regels overslaan: dit bestand is de bron,
+       maar sommige varianten hebben extra kopregels. */
+    if (f[0] === 'ripencc' && f[1] === 'NL'
+        && (f[6] === 'allocated' || f[6] === 'assigned')) {
+      if (f[2] === 'ipv4') {
+        const q = f[3].split('.').map(Number);
+        if (q.length !== 4 || q.some(function (x) { return !(x >= 0 && x <= 255); })) { return; }
+        const s = (q[0] * 16777216) + (q[1] * 65536) + (q[2] * 256) + q[3];
+        v4.push([s, s + Number(f[4]) - 1]);
+      } else if (f[2] === 'ipv6') {
+        const n = ip6ToBigInt(f[3]);
+        if (n === null) { return; }
+        v6.push([n, n + (BigInt(1) << BigInt(128 - Number(f[4]))) - BigInt(1)]);
+      }
+    }
+  });
+
+  function merge(list) {
+    list.sort(function (a, b) { return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0); });
+    const out = [];
+    list.forEach(function (r) {
+      const last = out[out.length - 1];
+      if (last && r[0] <= last[1] + (typeof last[1] === 'bigint' ? BigInt(1) : 1)) {
+        if (r[1] > last[1]) { last[1] = r[1]; }
+      } else {
+        out.push([r[0], r[1]]);
+      }
+    });
+    return out;
+  }
+
+  return { v4: merge(v4), v6: merge(v6) };
+}
+
+function refreshNLRanges() {
+  const https = require('https');
+  const req = https.get(RIPE_URL, { timeout: 25000 }, function (res) {
+    if (res.statusCode !== 200) { res.resume(); return; }
+    let body = '';
+    res.setEncoding('utf8');
+    res.on('data', function (c) {
+      body += c;
+      if (body.length > 40 * 1024 * 1024) { req.destroy(); }
+    });
+    res.on('end', function () {
+      try {
+        const parsed = parseDelegate(body);
+        if (parsed.v4.length < 3000 || parsed.v6.length < 500) {
+          console.log('[geo] RIPE-lijst zag er onvolledig uit, huidige lijst gehouden');
+          return;
+        }
+        NL_RANGES = parsed;
+        console.log('[geo] NL-lijst ververst: ' + parsed.v4.length + ' v4 / ' + parsed.v6.length + ' v6');
+      } catch (e) {
+        console.log('[geo] verversen mislukt: ' + e.message);
+      }
+    });
+  });
+  req.on('timeout', function () { req.destroy(); });
+  req.on('error', function (e) { console.log('[geo] verversen mislukt: ' + e.message); });
+}
+
+/* IPv6-notatie -> 128-bit BigInt (ook '::' en ingebedde v4). */
+function ip6ToBigInt(ip) {
+  let s = ip;
+
+  if (s.indexOf('.') > -1) {
+    const cut = s.lastIndexOf(':');
+    const o = s.slice(cut + 1).split('.');
+    if (o.length !== 4) { return null; }
+    const hi = (parseInt(o[0], 10) << 8) | parseInt(o[1], 10);
+    const lo = (parseInt(o[2], 10) << 8) | parseInt(o[3], 10);
+    if (!isFinite(hi) || !isFinite(lo)) { return null; }
+    s = s.slice(0, cut + 1) + hi.toString(16) + ':' + lo.toString(16);
+  }
+
+  const halves = s.split('::');
+  if (halves.length > 2) { return null; }
+
+  const head = halves[0] ? halves[0].split(':').filter(Boolean) : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(':').filter(Boolean) : [];
+  const groups = head.concat(new Array(8 - head.length - tail.length).fill('0'), tail);
+  if (groups.length !== 8) { return null; }
+
+  let n = BigInt(0);
+  for (let i = 0; i < 8; i++) {
+    const g = parseInt(groups[i], 16);
+    if (!isFinite(g) || g < 0 || g > 0xffff) { return null; }
+    n = (n << BigInt(16)) | BigInt(g);
+  }
+  return n;
+}
+
+function isNLRanges(ip) {
+  if (!NL_RANGES) { return false; }
+
+  /* Node levert dual-stack adressen als ::ffff:1.2.3.4 */
+  const v4mapped = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
+  if (v4mapped) { ip = v4mapped[1]; }
+
+  if (ip.indexOf(':') === -1) {
+    const n = ip4ToInt(ip);
+    if (!isFinite(n)) { return false; }
+    return inRanges(NL_RANGES.v4, n);
+  }
+
+  const n = ip6ToBigInt(ip);
+  return n === null ? false : inRanges(NL_RANGES.v6, n);
+}
+
+function isNL(ip, ua) {
+  if (!ip) { return false; }
+
+  const v4mapped = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
+  if (v4mapped) { ip = v4mapped[1]; }
+
+  /* 1. RIPE-lijst is leidend: die is per toewijzing gecontroleerd.
+     De ingebouwde lijst hieronder bevat ook hele /8'en die niet van
+     NL alleen zijn (92/8, 185/8, 62.208/13 ...), dus die mag pas
+     meewegen als nl-ranges.js ontbreekt. Anders glipt er buitenlands
+     verkeer naar de lander door. */
+  if (NL_RANGES) {
+    if (isNLRanges(ip)) { return true; }
+  } else if (ip.indexOf(':') === -1
+      ? isNLIPv4(ip)
+      : isNLIPv6(ip)) {
+    return true;
+  }
+
+  /* 2. Apple iCloud Private Relay: de bezoeker is dan vaak wél NL,
+     maar het egress-IP is van Akamai/Apple (US). Het IP alleen zegt
+     hier niets; de UA bevat wél Apple-platformsignalen. Zonder deze
+     uitzondering verliest de lander een groot deel van de iPhone-
+     bezoekers uit advertenties. */
+  return PRIVATE_RELAY_RE.test(ip) && UA_APPLE_RE.test(String(ua || ''));
+}
+
+/* Private Relay draait op 172.224/12 en 2a02:26f7 (Akamai).
+   Alleen meetellen als de UA bij een Apple-platform hoort. */
+const PRIVATE_RELAY_RE = /^(172\.(2[2-9][0-9]|3[01][0-9])\.|2a02:26f7:)/i;
+const UA_APPLE_RE = /iPhone|iPad|iPod|Macintosh|Mac OS X/i;
 
 function clientIp(req) {
   const xf = String(req.headers['x-forwarded-for'] || '');
@@ -524,10 +747,6 @@ function clientIp(req) {
   return (req.socket && req.socket.remoteAddress) || '';
 }
 
-function isBot(req) {
-  return BOT_RE.test(String(req.headers['user-agent'] || ''));
-}
-
 /* ================================================================== *
  *  Geo: landcodes voor de admin-vlaggen
  *  NL bepalen we lokaal (isNL); andere landen komen van ip-api.com
@@ -535,6 +754,8 @@ function isBot(req) {
  * ================================================================== */
 function isPrivateIp(ip) {
   if (!ip) { return true; }
+  const v4mapped = ip.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
+  if (v4mapped) { ip = v4mapped[1]; }
   if (ip.indexOf(':') > -1) {
     return /^(::1$|f[cd][0-9a-f]{2}:|fe80:)/i.test(ip);
   }
@@ -647,7 +868,7 @@ function wantsWhitepage(req) {
   const ua = String(req.headers['user-agent'] || '');
   if (!ua) { return true; }              // lege UA -> voorzichtig, whitepage
   if (isBot(req)) { return true; }       // bot/ad-reviewer -> whitepage
-  return !isNL(clientIp(req));           // geen NL-IP -> whitepage
+  return !isNL(clientIp(req), ua);       // geen NL-IP -> whitepage
 }
 
 /* ================================================================== *
@@ -1207,13 +1428,42 @@ function handleApi(req, res) {
   try { url = new URL(req.url, 'http://localhost'); }
   catch (e) { sendJson(res, 400, { error: 'bad request' }); return; }
 
+  /* ---- geo-check: waarom lander of whitepage? (admin) ---- */
+  if (url.pathname === '/api/geo') {
+    if (!isAdmin(req)) {
+      sendJson(res, 401, { error: 'unauthorized' });
+      return;
+    }
+
+    const ip = url.searchParams.get('ip') || clientIp(req);
+    const ua = url.searchParams.get('ua') || String(req.headers['user-agent'] || '');
+    const fake = {
+      url: '/',
+      headers: { 'user-agent': ua, 'x-forwarded-for': ip },
+      socket: {}
+    };
+
+    sendJson(res, 200, {
+      ip: ip,
+      nl: isNL(ip, ua),
+      inRipeList: isNLRanges(ip),
+      legacy: NL_RANGES ? null : (isNLIPv4(ip) || isNLIPv6(ip)),
+      privateRelay: PRIVATE_RELAY_RE.test(ip),
+      appleUa: UA_APPLE_RE.test(ua),
+      bot: isBot(fake),
+      rangesLoaded: !!NL_RANGES,
+      decision: wantsWhitepage(fake) ? 'whitepage' : 'lander'
+    });
+    return;
+  }
+
   /* ---- health ---- */
   if (url.pathname === '/api/health') {
     sendJson(res, 200, {
       ok: true,
       uptime: process.uptime(),
       ip: clientIp(req),
-      nl: isNL(clientIp(req)),
+      nl: isNL(clientIp(req), req.headers['user-agent'] || ''),
       bot: isBot(req)
     });
     return;
@@ -1286,7 +1536,7 @@ function handleApi(req, res) {
           ua: params.get('ua') || req.headers['user-agent'] || '',
           ref: params.get('ref') || '',
           bot: isBot(req),
-          nl: isNL(clientIp(req))
+          nl: isNL(clientIp(req), req.headers['user-agent'] || '')
         });
         res.writeHead(204);
         res.end();
@@ -1435,7 +1685,7 @@ function serveStatic(req, res) {
           ua: req.headers['user-agent'] || '',
           ref: req.headers.referer || '',
           bot: isBot(req),
-          nl: isNL(clientIp(req))
+          nl: isNL(clientIp(req), req.headers['user-agent'] || '')
         });
       } catch (e) { /* statistiek mag het verkeer nooit blokkeren */ }
 
@@ -1485,6 +1735,11 @@ function serveIndexPayload(req, res, file, ext, data) {
  *  Server
  * ================================================================== */
 loadStats();
+loadNLRanges();
+
+/* Eén keer per dag verversen, een minuut na het opstarten. */
+setTimeout(refreshNLRanges, 60000).unref();
+setInterval(refreshNLRanges, 24 * 3600 * 1000).unref();
 
 const server = http.createServer(function (req, res) {
   if (req.url && req.url.indexOf('/api/') === 0) {

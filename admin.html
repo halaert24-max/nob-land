@@ -796,6 +796,12 @@
     color:#7e968a;
   }
 
+  .logtbl .why{
+    font-size:10px;
+    color:#c99a4a;
+    margin-top:2px;
+  }
+
   .logmeta{
     display:flex;
     flex-wrap:wrap;
@@ -2284,6 +2290,18 @@
       if (e.bot) { tags += '<span class="tag bot">bot</span>'; }
       if (e.nl) { tags += '<span class="tag nl">NL</span>'; }
 
+      /* Waarom kreeg iemand de whitepage? Zonder dit is een verkeerde
+         blokkade niet te herkennen (in-app browsers vallen op door hun
+         UA, Private Relay door een buitenlands IP). */
+      var why = '';
+      if (e.bot) {
+        why = '<div class="why">UA herkend als bot</div>';
+      } else if (!e.nl && cc) {
+        why = '<div class="why">geen NL-IP (' + esc(cc) + ')</div>';
+      } else if (!e.nl && !cc) {
+        why = '<div class="why">geen NL-IP, land onbekend</div>';
+      }
+
       html += '<tr>' +
         '<td class="timing">' + esc(when) + '</td>' +
         '<td><span class="ltype ' + (TYPE_CLASS[e.type] || 'v') + '">' +
@@ -2292,7 +2310,7 @@
         '<td>' + ccCell + '</td>' +
         '<td><span class="mini">t=' + esc(e.t) + '</span> ' +
           '<span style="color:#cfe9da;font-weight:700;">' +
-          esc(channelLabel(e.t)) + '</span>' + tags + '</td>' +
+          esc(channelLabel(e.t)) + '</span>' + tags + why + '</td>' +
         '<td><span class="ua" title="' + esc(e.ua || '') + '">' +
           esc(uaShort(e.ua)) + '</span></td>' +
         '</tr>';
