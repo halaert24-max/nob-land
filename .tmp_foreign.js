@@ -1,4 +1,6 @@
-// Valse positieven: buitenlandse IP's moeten whitepage blijven.
+// Yeni beleid: alleen bots/ad-reviewers zien de whitepage. Elke echte
+// bezoeker (waar ter wereld) ziet de lander. Dus buitenlandse IP's met een
+// normale browser-UA horen nu LANDER te zijn (geen bölgesel cloaking meer).
 const http = require('http');
 
 const FOREIGN = [
@@ -44,9 +46,9 @@ function probe(ip, ua) {
   for (const f of FOREIGN) {
     const ua = f[1].indexOf('v6') > -1 ? IPHONE : CHROME_ANDROID;
     const p = await probe(f[0], ua);
-    // Private Relay hoort lander te zijn, rest whitepage
-    const expect = f[1].indexOf('Private Relay') > -1 ? 'LANDER' : 'WHITE';
+    // Iedere echte bezoeker -> LANDER
+    const expect = 'LANDER';
     const good = p === expect;
-    console.log((good ? 'ok  ' : (p === 'LANDER' ? 'FP  ' : 'FN  ')) + f[0].padEnd(24) + f[1] + ' -> ' + p);
+    console.log((good ? 'ok  ' : 'BAD ') + f[0].padEnd(24) + f[1] + ' -> ' + p);
   }
 })();

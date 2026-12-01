@@ -4,11 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voetbal IQ — Nieuws &amp; Analyses</title>
-<meta name="description" content="Dagelijkse voetbalnieuws, wedstrijdanalyses en achtergronden.">
+<meta name="description" content="Dagelijks voetbalnieuws, wedstrijdanalyses en achtergronden. Sluit je gratis aan bij ons Telegram-kanaal.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08110b">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voetbal IQ">
+<meta property="og:title" content="Voetbal IQ — Nieuws &amp; Analyses">
+<meta property="og:description" content="Dagelijks voetbalnieuws, wedstrijdanalyses en achtergronden. Sluit je gratis aan bij ons Telegram-kanaal.">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Voetbal IQ — Nieuws &amp; Analyses">
+<meta name="twitter:description" content="Dagelijks voetbalnieuws, wedstrijdanalyses en achtergronden.">
+
+<link rel="preconnect" href="https://connect.facebook.net">
+<link rel="preconnect" href="https://www.facebook.com">
+
+<!-- ============================================================
+     INSTELLINGEN  —  beheer dit via admin.html
+     (zelfde blok als index.html; de server vult het live in)
+     ============================================================ -->
+<script>
+/* <<<CONFIG_START>>> */
+window.SITE_CONFIG = {
+  pixelId: "YOUR_PIXEL_ID",
+  cloaker: "",
+  channels: [
+    { link: "YOUR_CHANNEL", addedAt: 0 }
+  ]
+};
+/* <<<CONFIG_END>>> */
+</script>
+
+<!-- ============================================================
+     META PIXEL  (ook op de whitepage: Meta moet het pixel kunnen
+     verifiëren op elke pagina die zijn crawler bezoekt)
+     ============================================================ -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window,document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+
+(function () {
+  var cfg = window.SITE_CONFIG || {};
+  if (cfg.pixelId) {
+    fbq('init', cfg.pixelId);
+    fbq('track', 'PageView');
+  }
+})();
+</script>
+<noscript>
+  <img height="1" width="1" style="display:none"
+       src="https://www.facebook.com/tr?id=YOUR_PIXEL_ID&ev=PageView&noscript=1"
+       alt="">
+</noscript>
+<!-- ======================= EINDE META PIXEL ==================== -->
+
 <style>
   :root{
     --bg:#0d1117; --card:#161d27; --text:#e6edf3; --muted:#8b949e;
-    --accent:#3fb950; --stroke:rgba(240,246,252,.1);
+    --accent:#3fb950; --accent-deep:#1aa851; --stroke:rgba(240,246,252,.1);
   }
   *,*::before,*::after{box-sizing:border-box;}
   body{
@@ -38,6 +98,22 @@
   .article h2{margin:0 0 6px;font-size:15.5px;font-weight:700;line-height:1.4;}
   .article p{margin:0;font-size:13px;line-height:1.6;color:var(--muted);}
   .article .meta{margin-top:10px;font-size:11px;color:#6e7681;}
+
+  /* CTA — dezelfde belofte als de landingspagina */
+  .cta-box{
+    margin:22px 0 6px;padding:20px 18px;border-radius:16px;text-align:center;
+    border:1px solid rgba(63,185,80,.3);
+    background:linear-gradient(180deg,rgba(63,185,80,.12),rgba(63,185,80,.04));
+  }
+  .cta-box p{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:#cfe9da;}
+  .cta{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px 18px;border-radius:12px;
+    font-size:15.5px;font-weight:800;text-decoration:none;
+    color:#04150b;background:linear-gradient(180deg,#38e37a,var(--accent-deep));
+    box-shadow:0 10px 26px -12px rgba(63,185,80,.9);
+  }
+  .cta:hover{filter:brightness(1.05);}
   .foot{
     margin-top:26px;text-align:center;font-size:11px;color:#6e7681;
   }
@@ -83,7 +159,35 @@
     <div class="meta">Redactie &middot; deze week</div>
   </article>
 
+  <div class="cta-box">
+    <p>Elke dag een korte analyse en de belangrijkste wedstrijdblikken —
+       rechtstreeks in je Telegram. Gratis, zonder spam.</p>
+    <a id="cta-noscript" href="https://t.me/YOUR_CHANNEL" class="cta"
+       target="_blank" rel="noopener">
+      <span>Word lid van ons Telegram-kanaal</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+
   <p class="foot">&copy; 2026 Voetbal IQ &middot; Onafhankelijke voetbalanalysepagina</p>
 </div>
+
+<script>
+/* Lander-gedrag ook hier: Lead-event bij klik (Meta ziet dezelfde funnel). */
+(function () {
+  var cta = document.getElementById('cta-noscript');
+  if (!cta) { return; }
+  cta.addEventListener('click', function () {
+    try {
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'Lead', {
+          content_name: 'telegram_kanaal',
+          content_category: 'telegram_redirect'
+        });
+      }
+    } catch (e) { /* tracking mag nooit blokkeren */ }
+  });
+})();
+</script>
 </body>
 </html>

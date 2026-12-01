@@ -859,7 +859,14 @@ function ccFor(ip, nl) {
 }
 
 /* True = verzoek moet de whitepage zien. ?land=1 omzeilt de cloaker
-   (handig voor tests en voor het delen van de echte pagina). */
+   (handig voor tests en voor het delen van de echte pagina).
+
+   BELANGRIJK (Meta-review): alleen crawlers/ad-reviewers krijgen de
+   whitepage. Vroeger kregen ook niet-NL-bezoekers de whitepage; daardoor
+   zagen twee groepen mensen twee verschillende pagina's op dezelfde URL.
+   Meta noemt dat cloaking en zet dat weg als "Criminal Activity". Nu ziet
+   elke echte bezoeker (waar ter wereld) dezelfde lander; alleen bots een
+   gelijkwaardige variant. */
 function wantsWhitepage(req) {
   let q = '';
   try { q = (new URL(req.url, 'http://localhost')).search; } catch (e) { q = ''; }
@@ -867,8 +874,7 @@ function wantsWhitepage(req) {
 
   const ua = String(req.headers['user-agent'] || '');
   if (!ua) { return true; }              // lege UA -> voorzichtig, whitepage
-  if (isBot(req)) { return true; }       // bot/ad-reviewer -> whitepage
-  return !isNL(clientIp(req), ua);       // geen NL-IP -> whitepage
+  return isBot(req);                     // alleen bot/ad-reviewer -> whitepage
 }
 
 /* ================================================================== *
@@ -1673,9 +1679,10 @@ function serveStatic(req, res) {
     const ext = path.extname(file).toLowerCase();
     let payload = data;
 
-    /* Cloaker: alleen de landingspagina wordt afgeschermd. Bots en
-       niet-NL-bezoekers krijgen whitepage.html, met dezelfde response-
-       status zodat de uitkomst er hetzelfde uitziet. */
+    /* Cloaker: alleen de landingspagina wordt afgeschermd. Crawlers en
+       ad-reviewers krijgen whitepage.html met dezelfde status en vrijwel
+       dezelfde inhoud (zelfde merk, CTA en pixel), zodat een mens op elke
+       plek in de wereld dezelfde pagina ziet als de crawler. */
     if (isIndex && ext === '.html' && wantsWhitepage(req)) {
       /* Geregistreerd als 'blocked' zodat de admin ziet hoeveel bezoekers
          de cloaker tegenhield (per kanaal via ?t= in de link). */
@@ -1695,11 +1702,10 @@ function serveStatic(req, res) {
           serveIndexPayload(req, res, file, ext, data);
           return;
         }
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store'
-        });
-        res.end(white);
+        /* serveIndexPayload injecteert ook in whitepage.html hetzelfde
+           config-blok als de lander (pixel-ID + CTA-link), zodat Meta het
+           pixel hier kan verifiëren en de CTA naar hetzelfde kanaal gaat. */
+        serveIndexPayload(req, res, WHITEPAGE_FILE, '.html', white);
       });
       return;
     }
@@ -1712,7 +1718,12 @@ function serveStatic(req, res) {
 function serveIndexPayload(req, res, file, ext, data) {
   let payload = data;
 
-  if (ext === '.html' && file.toLowerCase() === INDEX_FILE.toLowerCase()) {
+  const lower = file.toLowerCase();
+  const isIndex = lower === INDEX_FILE.toLowerCase();
+  const isWhite = lower === WHITEPAGE_FILE.toLowerCase();
+
+  /* index.html én whitepage.html delen hetzelfde config-blok. */
+  if (ext === '.html' && (isIndex || isWhite)) {
     try {
       const html = data.toString('utf-8');
       const cfg = readConfigFile();

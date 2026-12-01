@@ -1042,7 +1042,7 @@
     <h2 class="card__title">Bezoekers &amp; verkeer</h2>
     <p class="card__hint">
       Recente bezoekers met IP-adres. Wie door de cloaker de whitepage krijgt
-      (bot of geen NL-IP) staat erbij als <b>geblokkeerd</b> en telt mee.
+      (alleen crawlers/bots) staat erbij als <b>geblokkeerd</b> en telt mee.
       Live-cijfers staan bovenaan deze pagina.
     </p>
 
@@ -2291,15 +2291,10 @@
       if (e.nl) { tags += '<span class="tag nl">NL</span>'; }
 
       /* Waarom kreeg iemand de whitepage? Zonder dit is een verkeerde
-         blokkade niet te herkennen (in-app browsers vallen op door hun
-         UA, Private Relay door een buitenlands IP). */
+         blokkade niet te herkennen. Nu alleen bots krijgen de whitepage. */
       var why = '';
       if (e.bot) {
         why = '<div class="why">UA herkend als bot</div>';
-      } else if (!e.nl && cc) {
-        why = '<div class="why">geen NL-IP (' + esc(cc) + ')</div>';
-      } else if (!e.nl && !cc) {
-        why = '<div class="why">geen NL-IP, land onbekend</div>';
       }
 
       html += '<tr>' +
