@@ -496,6 +496,32 @@
     color:#6d857a;
   }
 
+  /* Sayfalama (pagenav): ziyaretçi tablosunun altındaki sayfa düğmeleri. */
+  .pagenav{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    padding:12px 6px 2px;
+  }
+  .pagenav button{
+    min-width:32px;
+    padding:6px 9px;
+    font-size:12px;
+    font-weight:700;
+    color:#cfe9da;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:8px;
+    cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .pagenav button:hover:not(:disabled){background:rgba(37,211,102,.14);border-color:rgba(37,211,102,.35);}
+  .pagenav button.active{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.5);color:#eafff3;}
+  .pagenav button:disabled{opacity:.35;cursor:default;}
+  .pgdots{color:#5f7a6b;font-size:12px;padding:0 2px;}
+
   /* ---------------------------- BUTTONS ----------------------------- */
   .actions{
     display:flex;
@@ -884,12 +910,12 @@
 <!-- ---------------------------- LOGIN ------------------------------ -->
 <div class="login-veil" id="login-veil">
   <form class="login-card" id="login-form">
-    <h2>Beheer</h2>
-    <p>Vul het beheerderswachtwoord in om de instellingen te openen.</p>
+    <h2>Yönetim</h2>
+    <p>Ayarları açmak için yönetici şifresini gir.</p>
     <input id="login-pass" type="password" autocomplete="current-password"
-           placeholder="Wachtwoord" aria-label="Wachtwoord">
-    <p class="login-err" id="login-err">Onjuist wachtwoord. Probeer het opnieuw.</p>
-    <button class="btn-login" id="btn-login" type="submit">Inloggen</button>
+           placeholder="Şifre" aria-label="Şifre">
+    <p class="login-err" id="login-err">Şifre hatalı. Tekrar dene.</p>
+    <button class="btn-login" id="btn-login" type="submit">Giriş yap</button>
   </form>
 </div>
 
@@ -904,8 +930,8 @@
       </svg>
     </span>
     <div>
-      <h1>Instellingen</h1>
-      <p id="status-line">Index laden<span class="dots"><i></i><i></i><i></i></span></p>
+      <h1>Ayarlar</h1>
+      <p id="status-line">Index yükleniyor<span class="dots"><i></i><i></i><i></i></span></p>
     </div>
   </header>
 
@@ -913,51 +939,51 @@
   <div class="grid">
   <section class="card wide" id="live-card">
     <div class="livebar">
-      <span class="pulse" id="live-pulse"><i></i> Live</span>
-      <span class="resetbox__meta" id="live-updated">nog niet geladen</span>
+      <span class="pulse" id="live-pulse"><i></i> Canlı</span>
+      <span class="resetbox__meta" id="live-updated">henüz yüklenmedi</span>
       <span class="grow"></span>
-      <button type="button" class="mini-btn" id="live-refresh">Verversen</button>
-      <button type="button" class="mini-btn" id="live-pause">Pauzeren</button>
+      <button type="button" class="mini-btn" id="live-refresh">Yenile</button>
+      <button type="button" class="mini-btn" id="live-pause">Duraklat</button>
     </div>
 
     <div class="livegrid">
-      <div class="livebox on"><strong id="l-online">–</strong><span>Nu online (5 min)</span></div>
-      <div class="livebox"><strong id="l-today">–</strong><span>Bezoekers vandaag</span></div>
-      <div class="livebox cl"><strong id="l-clicks">–</strong><span>Kliks vandaag</span></div>
-      <div class="livebox bl"><strong id="l-blocked">–</strong><span>Geblokkeerd vandaag</span></div>
+      <div class="livebox on"><strong id="l-online">–</strong><span>Şu an online (5 dk)</span></div>
+      <div class="livebox"><strong id="l-today">–</strong><span>Bugün ziyaretçi</span></div>
+      <div class="livebox cl"><strong id="l-clicks">–</strong><span>Bugün tıklama</span></div>
+      <div class="livebox bl"><strong id="l-blocked">–</strong><span>Bugün engellenen</span></div>
     </div>
 
     <div class="livegrid">
-      <div class="livebox"><strong id="l-uniq">–</strong><span>Unieke IP vandaag</span></div>
-      <div class="livebox bl"><strong id="l-bots">–</strong><span>Bots vandaag</span></div>
-      <div class="livebox"><strong id="l-cr">–</strong><span>CTR vandaag</span></div>
-      <div class="livebox on"><strong id="l-linkslive">–</strong><span>Links actief vandaag</span></div>
+      <div class="livebox"><strong id="l-uniq">–</strong><span>Bugün tekil IP</span></div>
+      <div class="livebox bl"><strong id="l-bots">–</strong><span>Bugün bot</span></div>
+      <div class="livebox"><strong id="l-cr">–</strong><span>Bugün CTR</span></div>
+      <div class="livebox on"><strong id="l-linkslive">–</strong><span>Bugün aktif link</span></div>
     </div>
 
     <div class="resetbox">
       <div>
-        <div class="resetbox__label">Tellers resetten over</div>
+        <div class="resetbox__label">Sayaçların sıfırlanmasına kalan</div>
         <div class="countdown" id="l-countdown">--:--:--</div>
-        <div class="resetbox__meta" id="l-reset-meta">tellers resetten om 00:00 UTC</div>
+        <div class="resetbox__meta" id="l-reset-meta">sayaçlar 00:00 UTC'de sıfırlanır</div>
       </div>
       <div class="resetbox__actions">
         <button type="button" class="mini-btn" id="btn-reset-today"
-                title="Zet de tellers van vandaag op nul">Reset vandaag</button>
+                title="Bugünün sayaçlarını sıfırla">Bugünü sıfırla</button>
         <button type="button" class="mini-btn danger" id="btn-reset-all"
-                title="Verwijdert alle statistieken en het log">Alles wissen</button>
+                title="Tüm istatistikleri ve logu siler">Tümünü sil</button>
       </div>
     </div>
 
-    <p class="sub">Activiteit laatste 60 minuten</p>
+    <p class="sub">Son 60 dakikalık aktivite</p>
     <div class="bars" id="l-bars" aria-hidden="true"></div>
-    <div class="bars-axis"><span>60 min geleden</span><span>nu</span></div>
+    <div class="bars-axis"><span>60 dk önce</span><span>şimdi</span></div>
 
-    <p class="sub">Live gebeurtenissen</p>
+    <p class="sub">Canlı olaylar</p>
     <div class="filters" id="log-filters">
-      <button type="button" data-type="" class="active">Alles</button>
-      <button type="button" data-type="visit">Bezoeken</button>
-      <button type="button" data-type="click">Kliks</button>
-      <button type="button" data-type="blocked">Geblokkeerd</button>
+      <button type="button" data-type="" class="active">Tümü</button>
+      <button type="button" data-type="visit">Ziyaret</button>
+      <button type="button" data-type="click">Tıklama</button>
+      <button type="button" data-type="blocked">Engellenen</button>
     </div>
 
     <div class="tscroll">
@@ -969,17 +995,17 @@
 
   <!-- ------------------------- LINKOVERZICHT ---------------------- -->
   <section class="card wide">
-    <h2 class="card__title">Links &amp; kanalen</h2>
+    <h2 class="card__title">Linkler &amp; kanallar</h2>
     <p class="card__hint">
-      Aantal actieve kanalen en trackinglinks, met het verkeer per link.
-      Open of kopieer een link direct.
+      Aktif kanal ve takip linki sayısı, link başına trafik.
+      Linki doğrudan aç veya kopyala.
     </p>
 
     <div class="livegrid">
-      <div class="livebox"><strong id="ln-count">–</strong><span>Trackinglinks totaal</span></div>
-      <div class="livebox on"><strong id="ln-used">–</strong><span>Met verkeer vandaag</span></div>
-      <div class="livebox"><strong id="ln-idle">–</strong><span>Zonder verkeer vandaag</span></div>
-      <div class="livebox cl"><strong id="ln-new">–</strong><span>Nieuw (7 dagen)</span></div>
+      <div class="livebox"><strong id="ln-count">–</strong><span>Toplam takip linki</span></div>
+      <div class="livebox on"><strong id="ln-used">–</strong><span>Bugün trafik alan</span></div>
+      <div class="livebox"><strong id="ln-idle">–</strong><span>Bugün trafiği olmayan</span></div>
+      <div class="livebox cl"><strong id="ln-new">–</strong><span>Yeni (7 gün)</span></div>
     </div>
 
     <div class="tscroll">
@@ -989,25 +1015,25 @@
 
   <!-- ---------------------------- FORM ---------------------------- -->
   <section class="card">
-    <h2 class="card__title">Pixel &amp; kanalen</h2>
+    <h2 class="card__title">Pixel &amp; kanallar</h2>
     <p class="card__hint">
-      Vul je Meta Pixel ID en één of meer Telegram-kanalen in. Wijzigingen worden
-      rechtstreeks in <code>index.html</code> geschreven.
+      Meta Pixel ID ve bir veya daha fazla Telegram kanalı gir. Değişiklikler
+      doğrudan <code>index.html</code>'e yazılır.
     </p>
 
     <div class="field">
       <label for="pixel">Meta Pixel ID</label>
       <input id="pixel" type="text" inputmode="numeric" autocomplete="off"
-             spellcheck="false" placeholder="bijv. 1234567890123456">
+             spellcheck="false" placeholder="örn. 1234567890123456">
       <p class="msg" id="pixel-msg"></p>
     </div>
 
     <div class="field">
-      <label>Telegram-kanalen / -groepen</label>
+      <label>Telegram kanalları / grupları</label>
 
       <div class="channels" id="channels"></div>
 
-      <button id="btn-add" class="ch-add" type="button">+ Nog een kanaal toevoegen</button>
+      <button id="btn-add" class="ch-add" type="button">+ Başka kanal ekle</button>
       <p class="msg" id="channel-msg"></p>
     </div>
   </section>
@@ -1015,22 +1041,22 @@
   <!-- --------------------------- STATS ---------------------------- -->
   <div class="grid">
   <section class="card">
-    <h2 class="card__title">Statistieken</h2>
+    <h2 class="card__title">İstatistikler</h2>
     <p class="card__hint">
-      Bezoekers die op de landingspagina aankomen en hoe vaak er op de
-      Telegram-knop wordt geklikt, per kanaal.
+      Landing sayfasına gelen ziyaretçiler ve Telegram butonuna kaç kez
+      tıklandığı, kanal bazında.
     </p>
 
     <div class="filters" id="filters">
-      <button type="button" data-days="1">Vandaag</button>
-      <button type="button" data-days="7">7 dagen</button>
-      <button type="button" data-days="30" class="active">30 dagen</button>
-      <button type="button" data-days="90">90 dagen</button>
+      <button type="button" data-days="1">Bugün</button>
+      <button type="button" data-days="7">7 gün</button>
+      <button type="button" data-days="30" class="active">30 gün</button>
+      <button type="button" data-days="90">90 gün</button>
     </div>
 
     <div class="statgrid">
-      <div class="statbox"><strong id="s-visits">–</strong><span>Bezoekers</span></div>
-      <div class="statbox"><strong id="s-clicks">–</strong><span>Kliks</span></div>
+      <div class="statbox"><strong id="s-visits">–</strong><span>Ziyaretçi</span></div>
+      <div class="statbox"><strong id="s-clicks">–</strong><span>Tıklama</span></div>
       <div class="statbox cr"><strong id="s-cr">–</strong><span>CTR</span></div>
     </div>
 
@@ -1039,45 +1065,45 @@
 
   <!-- ----------------------- BEZOEKERS & VERKEER ------------------- -->
   <section class="card">
-    <h2 class="card__title">Bezoekers &amp; verkeer</h2>
+    <h2 class="card__title">Ziyaretçiler &amp; trafik</h2>
     <p class="card__hint">
-      Recente bezoekers met IP-adres. Wie door de cloaker de whitepage krijgt
-      (alleen crawlers/bots) staat erbij als <b>geblokkeerd</b> en telt mee.
-      Live-cijfers staan bovenaan deze pagina.
+      IP adresiyle son ziyaretçiler. Cloaker'dan whitepage alan (yalnızca
+      crawler/bot) <b>engellendi</b> olarak listelenir ve sayılır.
+      Canlı rakamlar bu sayfanın üstünde.
     </p>
 
     <div class="filters" id="vfilters">
-      <button type="button" data-days="1">Vandaag</button>
-      <button type="button" data-days="7">7 dagen</button>
-      <button type="button" data-days="30" class="active">30 dagen</button>
-      <button type="button" data-days="90">90 dagen</button>
-      <button type="button" data-days="0">Alles</button>
+      <button type="button" data-days="1">Bugün</button>
+      <button type="button" data-days="7">7 gün</button>
+      <button type="button" data-days="30" class="active">30 gün</button>
+      <button type="button" data-days="90">90 gün</button>
+      <button type="button" data-days="0">Tümü</button>
     </div>
 
     <div class="statgrid cols4">
-      <div class="statbox"><strong id="v-visits">–</strong><span>Bezoekers</span></div>
-      <div class="statbox"><strong id="v-clicks">–</strong><span>Kliks</span></div>
-      <div class="statbox bl"><strong id="v-blocked">–</strong><span>Geblokkeerd</span></div>
-      <div class="statbox"><strong id="v-uniq">–</strong><span>Uniek IP</span></div>
+      <div class="statbox"><strong id="v-visits">–</strong><span>Ziyaretçi</span></div>
+      <div class="statbox"><strong id="v-clicks">–</strong><span>Tıklama</span></div>
+      <div class="statbox bl"><strong id="v-blocked">–</strong><span>Engellenen</span></div>
+      <div class="statbox"><strong id="v-uniq">–</strong><span>Tekil IP</span></div>
     </div>
 
-    <p class="sub">Per land</p>
+    <p class="sub">Ülkeye göre</p>
     <div class="filters" id="vcountries"></div>
 
-    <p class="sub">Per kanaal (trackinglink)</p>
+    <p class="sub">Kanala göre (takip linki)</p>
     <div id="vchannel-table" class="tscroll"></div>
 
-    <p class="sub">Bezoekers</p>
+    <p class="sub">Ziyaretçiler</p>
     <div class="filters" id="vtype">
-      <button type="button" data-type="all" class="active">Alles</button>
-      <button type="button" data-type="click">Kliks</button>
-      <button type="button" data-type="blocked">Geblokkeerd</button>
-      <button type="button" data-type="bot">Bots</button>
-      <button type="button" data-type="human">Echte bezoekers</button>
+      <button type="button" data-type="all" class="active">Tümü</button>
+      <button type="button" data-type="click">Tıklama</button>
+      <button type="button" data-type="blocked">Engellenen</button>
+      <button type="button" data-type="bot">Botlar</button>
+      <button type="button" data-type="human">Gerçek ziyaretçiler</button>
     </div>
     <div class="vfilter">
       <input id="vsearch" type="text" autocomplete="off" spellcheck="false"
-             placeholder="Filter op IP, user-agent of kanaal…">
+             placeholder="IP, user-agent veya kanal filtrele…">
     </div>
     <div class="tscroll">
       <div id="visitor-table"></div>
@@ -1087,30 +1113,30 @@
 
   <!-- --------------------------- ACTIONS --------------------------- -->
   <section class="card">
-    <h2 class="card__title">Opslaan</h2>
+    <h2 class="card__title">Kaydet</h2>
     <p class="card__hint" id="save-hint">
-      <b>Opslaan (live)</b> schrijft de instellingen direct naar de server — de
-      landingspagina is meteen bijgewerkt, geen upload nodig.
-      <b>Download</b> bewaart een kopie van <code>index.html</code>.
+      <b>Kaydet (canlı)</b> ayarları doğrudan sunucuya yazar — landing sayfası
+      anında güncellenir, upload gerekmez.
+      <b>İndir</b> ise <code>index.html</code>'in bir kopyasını saklar.
     </p>
 
     <div class="actions">
-      <button id="btn-save" class="primary" type="button" disabled>Opslaan (live)</button>
-      <button id="btn-download" class="ghost" type="button" disabled>Download index.html</button>
+      <button id="btn-save" class="primary" type="button" disabled>Kaydet (canlı)</button>
+      <button id="btn-download" class="ghost" type="button" disabled>index.html indir</button>
     </div>
 
     <div class="status" id="status" role="status" aria-live="polite"></div>
 
     <div class="filebox" id="filebox">
-      <label for="file-input" style="margin-bottom:8px;">Selecteer handmatig index.html</label>
+      <label for="file-input" style="margin-bottom:8px;">index.html'i elle seç</label>
       <input id="file-input" type="file" accept=".html,text/html">
     </div>
   </section>
   </div>
 
   <p class="foot">
-    <a href="index.html" target="_blank" rel="noopener">Open landingspagina &rarr;</a><br>
-    Deze pagina heeft <code>noindex</code>. Verwijder of hernoem hem na gebruik.
+    <a href="index.html" target="_blank" rel="noopener">Landing sayfasını aç &rarr;</a><br>
+    Bu sayfa <code>noindex</code>'lidir. Kullanım sonrası silin veya adını değiştirin.
   </p>
 
 </div>
@@ -1181,11 +1207,13 @@
     visitDays: 30,
     visitType: 'all',
     visitCountry: '',
+    visitPage: 1,     // ziyaretçi tablosundaki aktif sayfa
     visitData: null,
     logData: null,
     logType: '',
     livePaused: false,
     nextReset: 0,
+    clockOffset: 0,   // sunucu-client saat farkı (countdown düzeltmesi)
     token: ''         // beheerderswachtwoord (server: ADMIN_TOKEN)
   };
 
@@ -1220,13 +1248,13 @@
 
   function tryLogin(pass, cb) {
     $btnLogin.disabled = true;
-    $btnLogin.textContent = 'Controleren…';
+    $btnLogin.textContent = 'Kontrol ediliyor…';
     fetch('/api/config', { cache: 'no-store', headers: { 'X-Admin-Token': pass } })
       .then(function (r) { cb(r.status === 200); })
       .catch(function () { cb(false); })
       .then(function () {
         $btnLogin.disabled = false;
-        $btnLogin.textContent = 'Inloggen';
+        $btnLogin.textContent = 'Giriş yap';
       });
   }
 
@@ -1319,7 +1347,7 @@
   function validRow(link) {
     var n = normalizeChannel(link);
     if (n.kind === 'empty') {
-      return { ok: false, text: 'Vul een kanaalnaam of invite-link in.', n: n };
+      return { ok: false, text: 'Bir kanal adı veya invite linki gir.', n: n };
     }
     if (n.kind === 'invite' && n.value.length < 8) {
       return { ok: false, text: 'De invite-link lijkt onvolledig.', n: n };
@@ -1333,7 +1361,7 @@
   function validatePixel(id) {
     var v = String(id || '').trim();
     if (!v) {
-      return { ok: false, level: 'err', text: 'Vul je Pixel ID in (te vinden in Meta Events Manager).' };
+      return { ok: false, level: 'err', text: 'Pixel ID\'ni gir (Meta Events Manager\'da bulabilirsin).' };
     }
     if (!/^\d+$/.test(v)) {
       return { ok: false, level: 'err', text: 'Een Pixel ID bestaat alleen uit cijfers.' };
@@ -1353,7 +1381,7 @@
       return { ok: true, level: 'ok', text: '' };
     }
     if (!/^https?:\/\/[^\s]+\.[^\s]+/i.test(v)) {
-      return { ok: false, level: 'err', text: 'Vul een geldige URL in (met https://).' };
+      return { ok: false, level: 'err', text: 'Geçerli bir URL gir (https:// ile).' };
     }
     return { ok: true, level: 'ok', text: 'Cloaker-link opgeslagen.' };
   }
@@ -1395,7 +1423,7 @@
       input.type = 'text';
       input.autocomplete = 'off';
       input.spellcheck = false;
-      input.placeholder = '@mijnkanaal of https://t.me/+AbCdEf123';
+      input.placeholder = '@kanalim veya https://t.me/+AbCdEf123';
       input.value = row.link;
       input.setAttribute('aria-label', 'Kanaal ' + (i + 1));
       if (bad) { input.classList.add('is-error'); }
@@ -1462,7 +1490,7 @@
       chip.className = 'chip live';
       chip.innerHTML = '<i class="cdot"></i>';
       chip.appendChild(document.createTextNode(
-        'Actief sinds ' + new Date(row.addedAt).toLocaleDateString('nl-NL') +
+        'Aktif olma ' + new Date(row.addedAt).toLocaleDateString('tr-TR') +
         ' (' + days + ' d)'
       ));
       meta.appendChild(chip);
@@ -1480,14 +1508,14 @@
       linkChip.target = '_blank';
       linkChip.rel = 'noopener';
       linkChip.textContent = 't=' + idx + ' · ' + trackUrl;
-      linkChip.title = 'Trackinglink openen';
+      linkChip.title = 'Takip linkini aç';
 
       var copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'copy';
       copyBtn.innerHTML = '&#128203;'; // klembord
-      copyBtn.title = 'Kopieer trackinglink';
-      copyBtn.setAttribute('aria-label', 'Kopieer trackinglink voor kanaal ' + (idx + 1));
+      copyBtn.title = 'Takip linkini kopyala';
+      copyBtn.setAttribute('aria-label', (idx + 1) + '. kanal için takip linkini kopyala');
       copyBtn.addEventListener('click', function () {
         copyText(trackUrl, copyBtn);
       });
@@ -1545,17 +1573,17 @@
     var valid  = filled.filter(function (r) { return validRow(r.link).ok; });
 
     if (!filled.length) {
-      setMsg($channelMsg, 'Vul minimaal één kanaal in.', 'msg err');
+      setMsg($channelMsg, 'En az bir kanal gir.', 'msg err');
       return;
     }
     if (broken.length) {
-      setMsg($channelMsg, broken.length + ' kanaal(en) zijn ongeldig.', 'msg err');
+      setMsg($channelMsg, broken.length + ' kanal geçersiz.', 'msg err');
       return;
     }
     var invite = valid.filter(function (r) { return normalizeChannel(r.link).kind === 'invite'; }).length;
     setMsg($channelMsg,
-      valid.length + ' kanaal(en) actief' +
-      (invite ? ' (' + invite + ' invite-link' + (invite > 1 ? 's' : '') + ')' : '') + '.',
+      valid.length + ' kanal aktif' +
+      (invite ? ' (' + invite + ' invite linki)' : '') + '.',
       'msg ok');
   }
 
@@ -1616,7 +1644,7 @@
 
   function acceptHtml(html, sourceName) {
     if (!/<<<CONFIG_START>>>/.test(html)) {
-      showStatus('bad', 'Dit bestand bevat geen instellingenblok. Gebruik de originele index.html.');
+      showStatus('bad', 'Bu dosya ayarlar bloğu içermiyor. Orijinal index.html\'i kullan.');
       return;
     }
     state.html = html;
@@ -1643,7 +1671,7 @@
     });
     renderRows();
 
-    $statusLine.textContent = sourceLabel || 'index.html geladen — pas de waarden aan';
+    $statusLine.textContent = sourceLabel || 'index.html yüklendi — değerleri düzenle';
     $filebox.classList.remove('show');
     refresh();
 
@@ -1661,7 +1689,7 @@
         return r.json();
       })
       .then(function (cfg) {
-        acceptConfig(cfg, 'Live instellingen geladen — wijzigingen gaan direct naar de site');
+        acceptConfig(cfg, 'Canlı ayarlar yüklendi — değişiklikler doğrudan siteye gider');
       })
       .catch(function () {
         // 2) Terugvallen op index.html lezen (statische hosting / file://)
@@ -1672,15 +1700,15 @@
           })
           .then(function (html) {
             if (!/<<<CONFIG_START>>>/.test(html)) {
-              showStatus('bad', 'index.html bevat geen instellingenblok.');
+              showStatus('bad', 'index.html ayarlar bloğu içermiyor.');
               return;
             }
             state.html = html;
             var cfg = readConfig(html) || { pixelId: '', cloaker: '', channels: [] };
-            acceptConfig(cfg, 'index.html geladen (offline modus) — opslaan downloadt het bestand');
+            acceptConfig(cfg, 'index.html yüklendi (çevrimdışı mod) — kaydetme dosyayı indirir');
           })
           .catch(function () {
-            $statusLine.textContent = 'Kon instellingen niet laden';
+            $statusLine.textContent = 'Ayarlar yüklenemedi';
             $filebox.classList.add('show');
           });
       });
@@ -1760,7 +1788,7 @@
     if (!window.fetch) { download(); return; }
 
     $btnSave.disabled = true;
-    $btnSave.textContent = 'Bezig met opslaan…';
+    $btnSave.textContent = 'Kaydediliyor…';
 
     authedFetch('/api/config', {
       method: 'POST',
@@ -1774,7 +1802,7 @@
           try { sessionStorage.removeItem('nob_admin_tok'); } catch (e) { /* noop */ }
           $veil.classList.remove('hidden');
           $loginPass.focus();
-          $btnSave.textContent = 'Opslaan (live)';
+          $btnSave.textContent = 'Kaydet (canlı)';
           refreshButtons();
           return null;
         }
@@ -1784,10 +1812,10 @@
         if (!res) { return; }
         if (res.status === 200 && res.data && res.data.ok) {
           showStatus('info',
-            '<b>Live opgeslagen.</b> De landingspagina gebruikt nu direct deze ' +
-            'instellingen — geen upload nodig. ' +
+            '<b>Canlı kaydedildi.</b> Landing sayfası artık bu ayarları ' +
+            'kullanıyor — upload gerekmez. ' +
             '<a href="index.html" target="_blank" rel="noopener" ' +
-            'style="color:#25d366;font-weight:700;">Bekijk de pagina &rarr;</a>');
+            'style="color:#25d366;font-weight:700;">Sayfayı gör &rarr;</a>');
 
           // addedAt bijwerken zodat de "actief sinds"-chips kloppen
           if (res.data.config && res.data.config.channels) {
@@ -1803,19 +1831,19 @@
         } else {
           var msg = (res.data && res.data.errors)
             ? res.data.errors.join(' ')
-            : 'Onbekende fout.';
-          showStatus('bad', '<b>Niet opgeslagen.</b> ' + esc(msg));
+            : 'Bilinmeyen hata.';
+          showStatus('bad', '<b>Kaydedilmedi.</b> ' + esc(msg));
         }
       })
       .catch(function () {
         // Geen API (statische hosting) -> terugvallen op download
         download();
         showStatus('info',
-          '<b>Geen live API gevonden.</b> Bestand gedownload — ' +
-          'upload <code>' + state.fileName + '</code> naar je server.');
+          '<b>Canlı API bulunamadı.</b> Dosya indirildi — ' +
+          '<code>' + state.fileName + '</code> dosyasını sunucuna yükle.');
       })
       .then(function () {
-        $btnSave.textContent = 'Opslaan (live)';
+        $btnSave.textContent = 'Kaydet (canlı)';
         refreshButtons();
       });
   }
@@ -1833,7 +1861,7 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
 
     showStatus('info',
-      '<b>Gedownload.</b> Vervang <code>' + state.fileName + '</code> op je server door dit bestand.');
+      '<b>İndirildi.</b> Sunucundaki <code>' + state.fileName + '</code> dosyasını bununla değiştir.');
   }
 
   /* ------------------------------------------------------------------ *
@@ -1857,8 +1885,8 @@
       $sVisits.textContent = '–';
       $sClicks.textContent = '–';
       $sCr.textContent = '–';
-      $statTable.innerHTML = '<div class="empty">Statistieken niet beschikbaar — ' +
-        'draai de site via <code>node server.js</code> (of een host die de API aanbiedt).</div>';
+      $statTable.innerHTML = '<div class="empty">İstatistikler mevcut değil — ' +
+        'siteyi <code>node server.js</code> ile çalıştır (veya API sunan bir host kullan).</div>';
       return;
     }
 
@@ -1866,19 +1894,19 @@
     var clicks = data.total.clicks || 0;
     var cr = visits > 0 ? (clicks / visits * 100) : 0;
 
-    $sVisits.textContent = visits.toLocaleString('nl-NL');
-    $sClicks.textContent = clicks.toLocaleString('nl-NL');
+    $sVisits.textContent = visits.toLocaleString('tr-TR');
+    $sClicks.textContent = clicks.toLocaleString('tr-TR');
     $sCr.textContent = cr.toFixed(1) + '%';
 
     var dayKeys = Object.keys(data.days).sort().reverse();
 
     if (!dayKeys.length) {
-      $statTable.innerHTML = '<div class="empty">Nog geen bezoekers geregistreerd in deze periode.</div>';
+      $statTable.innerHTML = '<div class="empty">Bu dönemde henüz ziyaretçi kaydedilmedi.</div>';
       return;
     }
 
     var html = '<table><thead><tr>' +
-      '<th>Datum</th><th class="num">Bezoekers</th><th class="num">Kliks</th><th class="num">CTR</th>' +
+      '<th>Tarih</th><th class="num">Ziyaretçi</th><th class="num">Tıklama</th><th class="num">CTR</th>' +
       '</tr></thead><tbody>';
 
     dayKeys.forEach(function (key) {
@@ -1891,8 +1919,8 @@
       var dcr = dv > 0 ? (dc / dv * 100) : 0;
 
       html += '<tr><td>' + key + '</td>' +
-        '<td class="num">' + dv.toLocaleString('nl-NL') + '</td>' +
-        '<td class="num">' + dc.toLocaleString('nl-NL') + '</td>' +
+        '<td class="num">' + dv.toLocaleString('tr-TR') + '</td>' +
+        '<td class="num">' + dc.toLocaleString('tr-TR') + '</td>' +
         '<td class="num"><span class="mini">' + dcr.toFixed(1) + '%</span></td></tr>';
     });
 
@@ -1940,7 +1968,7 @@
 
   function fmtTime(ts) {
     try {
-      return new Date(ts).toLocaleString('nl-NL', {
+      return new Date(ts).toLocaleString('tr-TR', {
         day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
       });
     } catch (e) { return String(ts); }
@@ -1979,7 +2007,7 @@
       $vClicks.textContent = '–';
       $vBlocked.textContent = '–';
       $vUniq.textContent = '–';
-      $vChanTable.innerHTML = '<div class="empty">Niet beschikbaar — draai de site via <code>node server.js</code>.</div>';
+      $vChanTable.innerHTML = '<div class="empty">Mevcut değil — siteyi <code>node server.js</code> ile çalıştır.</div>';
       $visitorTable.innerHTML = '';
       $vNote.textContent = '';
       return;
@@ -1987,17 +2015,17 @@
 
     /* Detaillog is nieuw: oudere dagen zitten alleen in de dagtotalen. */
     if (data.since) {
-      $vNote.textContent = 'Detaillog loopt sinds ' + fmtTime(data.since) +
-        ' (max. ' + (data.logSize || 0) + ' regels). Oudere dagen staan alleen in de dagtabel hierboven.';
+      $vNote.textContent = 'Detay log ' + fmtTime(data.since) +
+        ' tarihinden beri tutuluyor (en fazla ' + (data.logSize || 0) + ' satır). Daha eski günler yalnızca yukarıdaki gün tablosunda.';
     } else {
-      $vNote.textContent = 'Nog geen detaillog — de eerste bezoekers verschijnen hier zodra ze binnenkomen.';
+      $vNote.textContent = 'Detay log henüz yok — ilk ziyaretçiler geldiğinde burada görünür.';
     }
 
     var t = data.total || {};
-    $vVisits.textContent = (t.visits || 0).toLocaleString('nl-NL');
-    $vClicks.textContent = (t.clicks || 0).toLocaleString('nl-NL');
-    $vBlocked.textContent = (t.blocked || 0).toLocaleString('nl-NL');
-    $vUniq.textContent = (data.visitors || []).length.toLocaleString('nl-NL');
+    $vVisits.textContent = (t.visits || 0).toLocaleString('tr-TR');
+    $vClicks.textContent = (t.clicks || 0).toLocaleString('tr-TR');
+    $vBlocked.textContent = (t.blocked || 0).toLocaleString('tr-TR');
+    $vUniq.textContent = (data.visitors || []).length.toLocaleString('tr-TR');
 
     /* ---- per kanaal ---- */
     var chanKeys = Object.keys(data.channels || {}).sort(function (a, b) {
@@ -2005,12 +2033,12 @@
     });
 
     if (!chanKeys.length) {
-      $vChanTable.innerHTML = '<div class="empty">Nog geen verkeer geregistreerd in deze periode.</div>';
+      $vChanTable.innerHTML = '<div class="empty">Bu dönemde henüz trafik kaydedilmedi.</div>';
       $vCountries.innerHTML = '';
     } else {
       var html = '<table><thead><tr>' +
-        '<th>Trackinglink</th><th class="num">Bezoekers</th><th class="num">Kliks</th>' +
-        '<th class="num">Unieke kliks</th><th class="num">Geblokkeerd</th><th class="num">CTR</th>' +
+        '<th>Takip linki</th><th class="num">Ziyaretçi</th><th class="num">Tıklama</th>' +
+        '<th class="num">Tekil tıklama</th><th class="num">Engellenen</th><th class="num">CTR</th>' +
         '</tr></thead><tbody>';
       var tv = 0, tc = 0, tb = 0, tuv = 0, tuc = 0;
 
@@ -2021,19 +2049,19 @@
         tv += cv; tc += cc; tb += cb; tuc += ucv;
         var cr = cv > 0 ? (cc / cv * 100) : 0;
         html += '<tr><td><span class="mini">' + esc(channelLabel(key)) + '</span></td>' +
-          '<td class="num">' + cv.toLocaleString('nl-NL') + '</td>' +
-          '<td class="num">' + cc.toLocaleString('nl-NL') + '</td>' +
-          '<td class="num"><b>' + ucv.toLocaleString('nl-NL') + '</b></td>' +
-          '<td class="num">' + (cb ? cb.toLocaleString('nl-NL') : '—') + '</td>' +
+          '<td class="num">' + cv.toLocaleString('tr-TR') + '</td>' +
+          '<td class="num">' + cc.toLocaleString('tr-TR') + '</td>' +
+          '<td class="num"><b>' + ucv.toLocaleString('tr-TR') + '</b></td>' +
+          '<td class="num">' + (cb ? cb.toLocaleString('tr-TR') : '—') + '</td>' +
           '<td class="num"><span class="mini">' + cr.toFixed(1) + '%</span></td></tr>';
       });
 
       var tcr = tv > 0 ? (tc / tv * 100) : 0;
-      html += '<tr><td><b>Totaal</b></td>' +
-        '<td class="num"><b>' + tv.toLocaleString('nl-NL') + '</b></td>' +
-        '<td class="num"><b>' + tc.toLocaleString('nl-NL') + '</b></td>' +
-        '<td class="num"><b>' + tuc.toLocaleString('nl-NL') + '</b></td>' +
-        '<td class="num"><b>' + (tb ? tb.toLocaleString('nl-NL') : '—') + '</b></td>' +
+      html += '<tr><td><b>Toplam</b></td>' +
+        '<td class="num"><b>' + tv.toLocaleString('tr-TR') + '</b></td>' +
+        '<td class="num"><b>' + tc.toLocaleString('tr-TR') + '</b></td>' +
+        '<td class="num"><b>' + tuc.toLocaleString('tr-TR') + '</b></td>' +
+        '<td class="num"><b>' + (tb ? tb.toLocaleString('tr-TR') : '—') + '</b></td>' +
         '<td class="num"><span class="mini">' + tcr.toFixed(1) + '%</span></td></tr>';
       html += '</tbody></table>';
       $vChanTable.innerHTML = html;
@@ -2046,10 +2074,10 @@
     });
 
     var cHtml = '<button type="button" data-cc="" class="' +
-      (!state.visitCountry ? 'active' : '') + '">Alle landen</button>';
+      (!state.visitCountry ? 'active' : '') + '">Tüm ülkeler</button>';
     cKeys.forEach(function (cc) {
       var c = data.countries[cc];
-      var label = (cc === '??' ? '🤔 onbekend' : flag(cc) + ' ' + cc) +
+      var label = (cc === '??' ? '🤔 bilinmiyor' : flag(cc) + ' ' + cc) +
         ' (' + c.ips + ')';
       cHtml += '<button type="button" data-cc="' + esc(cc) + '" class="' +
         (state.visitCountry === cc ? 'active' : '') + '">' + esc(label) + '</button>';
@@ -2059,14 +2087,18 @@
     renderVisitorRows();
   }
 
-  function renderVisitorRows() {
+  /* Sayfalama: filtre uygulandıktan sonra kalan satırları sayfa başına
+     VISIBLE_LIMIT kayıt göster. Filtre değişince sayfa 1'e döner. */
+  var VISIBLE_LIMIT = 50;
+
+  function filteredVisitorRows() {
     var data = state.visitData;
-    if (!data) { return; }
+    if (!data) { return []; }
 
     var q = ($vSearch.value || '').trim().toLowerCase();
     var type = state.visitType || 'all';
     var ccFilter = state.visitCountry || '';
-    var rows = (data.visitors || []).filter(function (v) {
+    return (data.visitors || []).filter(function (v) {
       if (type === 'click' && !(v.clicks > 0)) { return false; }
       if (type === 'blocked' && !(v.blocked > 0)) { return false; }
       if (type === 'bot' && !v.bot) { return false; }
@@ -2076,25 +2108,61 @@
       var hay = [v.ip, v.ua, channelLabel(v.t), v.cc || ''].join(' ').toLowerCase();
       return hay.indexOf(q) > -1;
     });
+  }
+
+  function visitorPageNav(total, page, pages) {
+    if (pages <= 1) { return ''; }
+    var html = '<div class="pagenav">';
+    html += '<button type="button" data-page="prev"' + (page <= 1 ? ' disabled' : '') + '>&larr;</button>';
+    var lastWasDot = false;
+    for (var i = 1; i <= pages; i++) {
+      /* Kenarlarda 1'er, aktif sayfanın iki yanında 1'er sayfa göster;
+         aradaki boşluklar tek bir "…" ile işaretlenir. */
+      if (pages > 7 && i !== 1 && i !== pages &&
+          (i < page - 1 || i > page + 1)) {
+        if (!lastWasDot) { html += '<span class="pgdots">…</span>'; lastWasDot = true; }
+        continue;
+      }
+      lastWasDot = false;
+      html += '<button type="button" data-page="' + i + '"' +
+        (i === page ? ' class="active"' : '') + '>' + i + '</button>';
+    }
+    html += '<button type="button" data-page="next"' + (page >= pages ? ' disabled' : '') + '>&rarr;</button>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderVisitorRows() {
+    var data = state.visitData;
+    if (!data) { return; }
+
+    var rows = filteredVisitorRows();
+
+    var page = state.visitPage || 1;
+    var pages = Math.max(1, Math.ceil(rows.length / VISIBLE_LIMIT));
+    if (page > pages) { page = pages; }
+    state.visitPage = page;
+    var slice = rows.slice((page - 1) * VISIBLE_LIMIT, page * VISIBLE_LIMIT);
 
     if (!rows.length) {
       $visitorTable.innerHTML = '<div class="empty">' +
-        (q || ccFilter ? 'Geen bezoekers matchen dit filter.' :
-         'Nog geen bezoekers geregistreerd in deze periode.') + '</div>';
+        (state.visitPage > 1 || ($vSearch.value || '').trim() || state.visitCountry
+          ? 'Bu filtreye uyan ziyaretçi yok.'
+          : 'Bu dönemde henüz ziyaretçi kaydedilmedi.') + '</div>';
       return;
     }
 
     var html = '<table><thead><tr>' +
-      '<th>IP</th><th>Land</th><th>Info</th><th>Kanaal</th>' +
-      '<th class="num">Bezoek</th><th class="num">Klik</th><th class="num">Geblok.</th>' +
-      '<th>Laatst</th>' +
+      '<th>IP</th><th>Ülke</th><th>Bilgi</th><th>Kanal</th>' +
+      '<th class="num">Ziyaret</th><th class="num">Tık</th><th class="num">Engel.</th>' +
+      '<th>Son</th>' +
       '</tr></thead><tbody>';
 
-    rows.slice(0, 200).forEach(function (v) {
+    slice.forEach(function (v) {
       var tags = '<span class="tag' + (v.bot ? ' bot' : (v.nl ? ' nl' : ' out')) + '">' +
-        (v.bot ? 'bot' : (v.nl ? 'NL' : 'buiten NL')) + '</span>';
-      if (v.blocked > 0) { tags += '<span class="tag blk">geblokkeerd</span>'; }
-      if (v.clicks > 0) { tags += '<span class="tag out">klik</span>'; }
+        (v.bot ? 'bot' : (v.nl ? 'NL' : 'NL dışı')) + '</span>';
+      if (v.blocked > 0) { tags += '<span class="tag blk">engellendi</span>'; }
+      if (v.clicks > 0) { tags += '<span class="tag out">tık</span>'; }
 
       var cc = v.cc || '';
       var ccCell = '<span class="cc' + (cc ? '' : ' unknown') + '">' +
@@ -2107,7 +2175,7 @@
         '<td>' + tags + '<div style="font-size:10.5px;color:#7e968a;margin-top:3px;">' +
           esc(uaShort(v.ua)) + '</div></td>' +
         '<td><span class="mini">' + esc(channelLabel(v.t)) + '</span></td>' +
-        '<td class="num">' + v.visits.toLocaleString('nl-NL') + '</td>' +
+        '<td class="num">' + v.visits.toLocaleString('tr-TR') + '</td>' +
         '<td class="num">' + (v.clicks || '—') + '</td>' +
         '<td class="num">' + (v.blocked || '—') + '</td>' +
         '<td style="font-size:11px;color:#9db3a6;white-space:nowrap;">' + esc(fmtTime(v.last)) + '</td>' +
@@ -2115,11 +2183,25 @@
     });
 
     html += '</tbody></table>';
-    if (rows.length > 200) {
-      html += '<div class="empty">Eerste 200 van ' + rows.length + ' IP-adressen getoond — verfijn met het filter.</div>';
-    }
+    html += visitorPageNav(rows.length, page, pages);
+    html += '<div class="empty">' + rows.length.toLocaleString('tr-TR') +
+      ' ziyaretçinin ' + ((page - 1) * VISIBLE_LIMIT + 1) + '–' +
+      Math.min(page * VISIBLE_LIMIT, rows.length).toLocaleString('tr-TR') +
+      ' arası gösteriliyor</div>';
     $visitorTable.innerHTML = html;
   }
+
+  $visitorTable.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-page]');
+    if (!btn || btn.disabled) { return; }
+    var p = btn.getAttribute('data-page');
+    var rows = filteredVisitorRows();
+    var pages = Math.max(1, Math.ceil(rows.length / VISIBLE_LIMIT));
+    if (p === 'prev') { state.visitPage = Math.max(1, (state.visitPage || 1) - 1); }
+    else if (p === 'next') { state.visitPage = Math.min(pages, (state.visitPage || 1) + 1); }
+    else { state.visitPage = Math.min(pages, Math.max(1, parseInt(p, 10) || 1)); }
+    renderVisitorRows();
+  });
 
   $vfilters.addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-days]');
@@ -2128,10 +2210,11 @@
     btn.classList.add('active');
     state.visitDays = parseInt(btn.getAttribute('data-days'), 10);
     if (!isFinite(state.visitDays)) { state.visitDays = 30; }
+    state.visitPage = 1;
     loadVisits();
   });
 
-  $vSearch.addEventListener('input', function () { renderVisitorRows(); });
+  $vSearch.addEventListener('input', function () { state.visitPage = 1; renderVisitorRows(); });
 
   $vtype.addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-type]');
@@ -2139,6 +2222,7 @@
     Array.prototype.forEach.call($vtype.children, function (b) { b.classList.remove('active'); });
     btn.classList.add('active');
     state.visitType = btn.getAttribute('data-type') || 'all';
+    state.visitPage = 1;
     renderVisitorRows();
   });
 
@@ -2146,6 +2230,7 @@
     var btn = e.target.closest('button[data-cc]');
     if (!btn) { return; }
     state.visitCountry = btn.getAttribute('data-cc') || '';
+    state.visitPage = 1;
     renderVisitors(); // chips opnieuw tekenen voor de actieve markering
   });
 
@@ -2163,7 +2248,7 @@
 
   function fmtDay(ts) {
     try {
-      return new Date(ts).toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit' });
+      return new Date(ts).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
     } catch (e) { return ''; }
   }
 
@@ -2204,30 +2289,30 @@
       $lLinksLive.textContent = '–';
       $lBars.innerHTML = '';
       $logTable.innerHTML = '<tbody><tr><td><div class="empty">' +
-        'Live log niet beschikbaar — draai de site via <code>node server.js</code>.</div>' +
+        'Canlı log mevcut değil — siteyi <code>node server.js</code> ile çalıştır.</div>' +
         '</td></tr></tbody>';
       $logMeta.textContent = '';
       $livePulse.classList.add('idle');
-      $liveUpd.textContent = 'geen verbinding met de server';
+      $liveUpd.textContent = 'sunucuyla bağlantı yok';
       return;
     }
 
     var t = data.today || {};
     var online = data.online || {};
 
-    $lOnline.textContent = (online.m5 || 0).toLocaleString('nl-NL');
-    $lToday.textContent = (t.visits || 0).toLocaleString('nl-NL');
-    $lClicks.textContent = (t.clicks || 0).toLocaleString('nl-NL');
-    $lBlocked.textContent = (t.blocked || 0).toLocaleString('nl-NL');
-    $lUniq.textContent = (t.uniqIps || 0).toLocaleString('nl-NL');
-    $lBots.textContent = (data.botsToday || 0).toLocaleString('nl-NL');
+    $lOnline.textContent = (online.m5 || 0).toLocaleString('tr-TR');
+    $lToday.textContent = (t.visits || 0).toLocaleString('tr-TR');
+    $lClicks.textContent = (t.clicks || 0).toLocaleString('tr-TR');
+    $lBlocked.textContent = (t.blocked || 0).toLocaleString('tr-TR');
+    $lUniq.textContent = (t.uniqIps || 0).toLocaleString('tr-TR');
+    $lBots.textContent = (data.botsToday || 0).toLocaleString('tr-TR');
     $lCr.textContent = (t.visits > 0 ? (t.clicks / t.visits * 100) : 0).toFixed(1) + '%';
-    $lLinksLive.textContent = (data.linksWithTraffic || 0).toLocaleString('nl-NL');
+    $lLinksLive.textContent = (data.linksWithTraffic || 0).toLocaleString('tr-TR');
 
     $livePulse.classList.toggle('idle', !(online.m1 > 0));
-    $liveUpd.textContent = 'bijgewerkt ' + fmtClock(data.now) +
-      ' · ' + (online.m15 || 0) + ' online (15 min) · ' +
-      (t.uniqIps || 0) + ' unieke IP vandaag';
+    $liveUpd.textContent = 'güncellendi ' + fmtClock(data.now) +
+      ' · ' + (online.m15 || 0) + ' online (15 dk) · ' +
+      (t.uniqIps || 0) + ' tekil IP bugün';
 
     renderBars(data.minutes || []);
     renderLogTable(data);
@@ -2248,14 +2333,14 @@
       var total = (m.visits || 0) + (m.clicks || 0) + (m.blocked || 0);
       var h = total === 0 ? 2 : Math.max(6, Math.round(total / max * 44));
       var cls = (m.clicks || 0) > 0 ? 'c' : ((m.visits || 0) > 0 ? 'v' : '');
-      var label = fmtClock(m.t) + ' — ' + (m.visits || 0) + ' bezoek, ' +
-        (m.clicks || 0) + ' klik, ' + (m.blocked || 0) + ' geblokkeerd';
+      var label = fmtClock(m.t) + ' — ' + (m.visits || 0) + ' ziyaret, ' +
+        (m.clicks || 0) + ' tık, ' + (m.blocked || 0) + ' engellenen';
       html += '<b class="' + cls + '" style="height:' + h + 'px" title="' + esc(label) + '"></b>';
     });
     $lBars.innerHTML = html;
   }
 
-  var TYPE_LABEL = { visit: 'bezoek', click: 'klik', blocked: 'geblokkeerd' };
+  var TYPE_LABEL = { visit: 'ziyaret', click: 'tık', blocked: 'engellendi' };
   var TYPE_CLASS = { visit: 'v', click: 'c', blocked: 'b' };
 
   function renderLogTable(data) {
@@ -2263,21 +2348,22 @@
 
     if (!rows.length) {
       $logTable.innerHTML = '<tbody><tr><td><div class="empty">' +
-        (state.logType ? 'Geen gebeurtenissen van dit type vandaag.' :
-         'Vandaag nog geen gebeurtenissen vastgelegd.') + '</div></td></tr></tbody>';
+        (state.logType ? 'Bu türde bugün olay yok.' :
+         'Bugün henüz olay kaydedilmedi.') + '</div></td></tr></tbody>';
       $logMeta.textContent = '';
       return;
     }
 
     var todayKey = data.todayKey || '';
     var html = '<thead><tr>' +
-      '<th>Tijd</th><th>Type</th><th>IP</th><th>Land</th>' +
+      '<th>Saat</th><th>Olay</th><th>IP</th><th>Ülke</th>' +
       '<th>Link</th><th>User-agent</th>' +
       '</tr></thead><tbody>';
 
     rows.forEach(function (e) {
       var ts = new Date(e.ts);
       var sameDay = (ts.toISOString().slice(0, 10) === todayKey);
+      /* Saat + saniye: Meta pixel eventlerinin tam zamanını görmek için. */
       var when = (sameDay ? '' : fmtDay(e.ts) + ' ') + fmtClock(e.ts);
 
       var cc = e.cc || '';
@@ -2294,7 +2380,7 @@
          blokkade niet te herkennen. Nu alleen bots krijgen de whitepage. */
       var why = '';
       if (e.bot) {
-        why = '<div class="why">UA herkend als bot</div>';
+        why = '<div class="why">UA bot olarak tanındı</div>';
       }
 
       html += '<tr>' +
@@ -2314,9 +2400,9 @@
     html += '</tbody>';
     $logTable.innerHTML = html;
 
-    $logMeta.innerHTML = 'Laatste <b>' + rows.length + '</b> gebeurtenissen' +
-      (data.logSize ? ' van ' + data.logSize.toLocaleString('nl-NL') + ' in het log' : '') +
-      (data.since ? ' · log sinds ' + fmtTime(data.since) : '');
+    $logMeta.innerHTML = 'Son <b>' + rows.length + '</b> olay' +
+      (data.logSize ? ' · logda toplam ' + data.logSize.toLocaleString('tr-TR') : '') +
+      (data.since ? ' · log başlangıcı ' + fmtTime(data.since) : '');
   }
 
   /* Linkoverzicht: welke trackinglinks leven er en wat doen ze? */
@@ -2336,20 +2422,20 @@
       if (r.addedAt && r.addedAt >= weekAgo) { recent += 1; }
     });
 
-    $lnCount.textContent = rows.length.toLocaleString('nl-NL');
-    $lnUsed.textContent = used.toLocaleString('nl-NL');
-    $lnIdle.textContent = Math.max(0, rows.length - used).toLocaleString('nl-NL');
-    $lnNew.textContent = recent.toLocaleString('nl-NL');
+    $lnCount.textContent = rows.length.toLocaleString('tr-TR');
+    $lnUsed.textContent = used.toLocaleString('tr-TR');
+    $lnIdle.textContent = Math.max(0, rows.length - used).toLocaleString('tr-TR');
+    $lnNew.textContent = recent.toLocaleString('tr-TR');
 
     if (!rows.length) {
-      $linksTable.innerHTML = '<tr><td><div class="empty">Nog geen kanalen ingesteld.</div></td></tr>';
+      $linksTable.innerHTML = '<tr><td><div class="empty">Henüz kanal tanımlanmadı.</div></td></tr>';
       return;
     }
 
     var html = '<thead><tr>' +
-      '<th>#</th><th>Kanaal</th><th>Trackinglink</th>' +
-      '<th class="num">Bezoek</th><th class="num">Klik</th>' +
-      '<th class="num">Geblok.</th><th class="num">CTR</th><th></th>' +
+      '<th>#</th><th>Kanal</th><th>Takip linki</th>' +
+      '<th class="num">Ziyaret</th><th class="num">Tık</th>' +
+      '<th class="num">Engel.</th><th class="num">CTR</th><th></th>' +
       '</tr></thead><tbody>';
 
     rows.forEach(function (r, i) {
@@ -2365,12 +2451,12 @@
           '<div style="font-size:10px;color:#7e968a;">' + esc(n.kind) + '</div></td>' +
         '<td><a class="mini" href="' + esc(url) + '" target="_blank" rel="noopener" ' +
           'style="text-decoration:none;color:#cfe9da;">t=' + i + '</a></td>' +
-        '<td class="num">' + (c.visits || 0).toLocaleString('nl-NL') + '</td>' +
-        '<td class="num">' + (c.clicks || 0).toLocaleString('nl-NL') + '</td>' +
-        '<td class="num">' + (c.blocked ? c.blocked.toLocaleString('nl-NL') : '—') + '</td>' +
+        '<td class="num">' + (c.visits || 0).toLocaleString('tr-TR') + '</td>' +
+        '<td class="num">' + (c.clicks || 0).toLocaleString('tr-TR') + '</td>' +
+        '<td class="num">' + (c.blocked ? c.blocked.toLocaleString('tr-TR') : '—') + '</td>' +
         '<td class="num"><span class="mini">' + cr.toFixed(1) + '%</span></td>' +
         '<td><button type="button" class="copy" data-copy="' + esc(url) + '" ' +
-          'title="Kopieer trackinglink" aria-label="Kopieer trackinglink">&#128203;</button></td>' +
+          'title="Takip linkini kopyala" aria-label="Takip linkini kopyala">&#128203;</button></td>' +
         '</tr>';
     });
 
@@ -2384,17 +2470,28 @@
     copyText(btn.getAttribute('data-copy'), btn);
   });
 
-  /* Countdown naar de automatische reset (00:00 UTC) + labels. */
+  /* Countdown naar de automatische reset (00:00 UTC) + labels.
+
+     Sunucu-client saat farkı düzeltmesi: tarayıcı saati yanlış olabilir.
+     Sunucu her cevapta kendi şimdiki zamanını (data.now) gönderir; bunu
+     temel alarak sunucu saatine göre kalan süreyi hesaplarız. */
   function renderCountdownLabels(data) {
-    if (data && data.nextReset) { state.nextReset = data.nextReset; }
+    if (data && data.nextReset) {
+      state.nextReset = data.nextReset;
+      /* data.now = sunucunun şimdiki zamanı; bizim saatimizle arasındaki
+         farkı ölç ve countdown hesabında kullan. */
+      if (data.now && isFinite(data.now)) {
+        state.clockOffset = Date.now() - data.now;
+      }
+    }
     if (!state.nextReset) { return; }
 
     try {
       var localReset = new Date(state.nextReset);
-      $lResetMeta.textContent = 'tellers resetten om ' +
-        localReset.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) +
-        ' (' + localReset.toLocaleDateString('nl-NL', { day: '2-digit', month: 'short' }) +
-        ') — dagteller in UTC';
+      $lResetMeta.textContent = 'sayaçlar ' +
+        localReset.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) +
+        ' (' + localReset.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }) +
+        ') saatinde sıfırlanır — gün sayacı UTC';
     } catch (e) { /* noop */ }
 
     tickCountdown();
@@ -2402,7 +2499,9 @@
 
   function tickCountdown() {
     if (!state.nextReset) { return; }
-    var left = Math.max(0, state.nextReset - Date.now());
+    /* Sunucu saatine göre "şimdi" (client saati + ölçülen fark). */
+    var serverNow = Date.now() - (state.clockOffset || 0);
+    var left = Math.max(0, state.nextReset - serverNow);
     var s = Math.floor(left / 1000);
     var h = Math.floor(s / 3600);
     var m = Math.floor((s % 3600) / 60);
@@ -2425,14 +2524,14 @@
   /* ---- resetten ---- */
   function resetScope(scope, btn) {
     if (!window.confirm(scope === 'all'
-      ? 'Alle statistieken en het log wissen? Dit kan niet ongedaan worden gemaakt.'
-      : 'De tellers van vandaag op nul zetten?')) {
+      ? 'Tüm istatistikler ve log silinsin mi? Bu işlem geri alınamaz.'
+      : 'Bugünün sayaçları sıfırlansın mı?')) {
       return;
     }
 
     btn.disabled = true;
     var label = btn.textContent;
-    btn.textContent = 'Bezig…';
+    btn.textContent = 'İşleniyor…';
 
     authedFetch('/api/reset', {
       method: 'POST',
@@ -2447,7 +2546,7 @@
         loadVisits();
       })
       .catch(function () {
-        showStatus('bad', '<b>Reset mislukt.</b> Probeer het opnieuw.');
+        showStatus('bad', '<b>Sıfırlama başarısız.</b> Tekrar dene.');
       })
       .then(function () {
         btn.disabled = false;
@@ -2484,7 +2583,7 @@
 
   $livePause.addEventListener('click', function () {
     state.livePaused = !state.livePaused;
-    $livePause.textContent = state.livePaused ? 'Hervatten' : 'Pauzeren';
+    $livePause.textContent = state.livePaused ? 'Devam et' : 'Duraklat';
     if (!state.livePaused) { loadLog(); }
   });
 
@@ -2519,9 +2618,9 @@
     var reader = new FileReader();
     reader.onload = function () {
       acceptHtml(String(reader.result), f.name || 'index.html');
-      showStatus('info', '<b>' + (f.name || 'Bestand') + '</b> geladen.');
+      showStatus('info', '<b>' + (f.name || 'Dosya') + '</b> yüklendi.');
     };
-    reader.onerror = function () { showStatus('bad', 'Kon het bestand niet lezen.'); };
+    reader.onerror = function () { showStatus('bad', 'Dosya okunamadı.'); };
     reader.readAsText(f, 'utf-8');
   });
 
