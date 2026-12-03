@@ -81,7 +81,8 @@ function normalizeChannel(input) {
 
 /* Bekende bots en ad-reviewers (case-insensitive substring op de UA). */
 const BOT_PATTERN = [
-  'facebookexternalhit', 'facebookbot', 'facebot', 'meta-externalagent',
+  'facebookexternalhit', 'facebookbot', 'facebot', 'facebookcatalog',
+  'meta-externalagent',
   'meta-externalarticle', 'quality browse', 'adsarchivebot', 'adreview',
   'googlebot', 'google-inspectiontool', 'adsbot-google',
   'mediapartners-google', 'googleadsbot', 'feedfetcher', 'lighthouse',

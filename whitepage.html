@@ -273,9 +273,48 @@ s.parentNode.insertBefore(t,s)}(window,document,'script',
 </div>
 
 <script>
-/* Lander-gedrag ook hier: Lead-event bij klik (Meta ziet dezelfde funnel). */
+/* Lander-gedrag ook hier: Lead-event bij klik (Meta ziet dezelfde funnel).
+   De CTA volgt net als de lander het kanaal uit ?t=<index>, zodat de
+   preview bij elke trackinglink naar het juiste Telegram-kanaal gaat. */
 (function () {
+  /* --- kanalen uit hetzelfde config-blok als de lander ------------------ */
+  var cfg = window.SITE_CONFIG || {};
+  var list = [];
+  if (Array.isArray(cfg.channels)) {
+    cfg.channels.forEach(function (item) {
+      var link = item && typeof item === 'object' ? item.link : item;
+      if (link) { list.push(String(link)); }
+    });
+  } else if (cfg.channel) {
+    list.push(String(cfg.channel));
+  }
+
+  /* --- ?t=<index> -> kanaal (zelfde regels als index.html) -------------- */
+  function buildLinks(input) {
+    var s = String(input || '').trim()
+      .replace(/^tg:\/\/resolve\?domain=/i, '')
+      .replace(/^tg:\/\/join\?invite=/i, '')
+      .replace(/^https?:\/\//i, '')
+      .replace(/^(t|telegram)\.me\//i, '')
+      .replace(/^@/, '').replace(/^joinchat\//i, '+')
+      .replace(/[?#].*$/, '').replace(/\/+$/, '');
+    if (!s) { return 'https://t.me'; }
+    if (s.charAt(0) === '+') { return 'https://t.me/+' + s.slice(1); }
+    return 'https://t.me/' + s;
+  }
+
+  var idx = 0;
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var t = parseInt(params.get('t'), 10);
+    if (isFinite(t) && t >= 0 && t < list.length) { idx = t; }
+  } catch (e) { idx = 0; }
+
   var cta = document.getElementById('cta-noscript');
+  if (cta && list.length) {
+    cta.setAttribute('href', buildLinks(list[idx]));
+  }
+
   if (!cta) { return; }
   cta.addEventListener('click', function () {
     try {
